@@ -1,0 +1,7 @@
+dist
+node_modules
+pnpm-lock.yaml
+coverage
+var
+PROMPT.md
+workers
