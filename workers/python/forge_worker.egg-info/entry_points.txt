@@ -1,0 +1,2 @@
+[console_scripts]
+forge-worker = forge_worker.__main__:main

@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: forge-worker
+Version: 0.1.0
+Summary: Forge job worker: claims jobs over the internal HTTP protocol and runs model providers.
+Requires-Python: >=3.11
+Requires-Dist: pillow<13,>=10.3
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+Requires-Dist: mypy>=1.11; extra == "dev"
