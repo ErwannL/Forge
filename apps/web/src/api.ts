@@ -52,6 +52,14 @@ async function request<T>(
     const err = (data as ApiErrorBody | null)?.error;
     throw new ApiError(res.status, err?.code ?? 'unknown', err?.message ?? `Erreur ${res.status}`);
   }
+  if (data === null) {
+    // A non-JSON success usually means a proxy served something other than the API.
+    throw new ApiError(
+      res.status,
+      'invalid_response',
+      'Réponse inattendue du serveur (API injoignable ?).',
+    );
+  }
   return data as T;
 }
 
