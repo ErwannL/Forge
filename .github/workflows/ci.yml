@@ -1,0 +1,44 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: forge, POSTGRES_PASSWORD: forge, POSTGRES_DB: forge_test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U forge" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @forge/shared build
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+        env: { TEST_DATABASE_URL: 'postgres://forge:forge@localhost:5432/forge_test' }
+      - run: pnpm --filter @forge/web build
+      - run: pnpm audit --prod --audit-level high
+
+  python-worker:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: workers/python } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -e '.[dev]'
+      - run: ruff check . && ruff format --check .
+      - run: mypy
+      - run: pytest -q

@@ -1,0 +1,42 @@
+# Local, non-GPU stack. Secrets come from .env (see .env.example); nothing here is a real secret.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: forge
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U forge']
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: '3000'
+      DATABASE_URL: postgres://forge:${POSTGRES_PASSWORD}@postgres:5432/forge
+      STORAGE_LOCAL_DIR: /data/storage
+      CORS_ORIGINS: http://localhost:8080
+    volumes: [storage:/data/storage]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  worker:
+    build: { context: workers/python }
+    env_file: .env
+    environment:
+      FORGE_API_URL: http://api:3000
+    depends_on: [api]
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ['8080:8080']
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  storage:
