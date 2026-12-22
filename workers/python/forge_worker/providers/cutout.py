@@ -143,7 +143,7 @@ def _segment(lab: Floats, tolerance: float) -> Mask:
     # A flat colour is a backdrop even when the subject covers most of the border.
     if (residual < _PLAIN_LIMIT).mean() < _PLAIN_SHARE and (residual < 0.012).mean() < 0.35:
         return _graph_cut(lab)
-    limit = max(tolerance, min(3.0 * noise, 1.6 * tolerance))
+    limit = max(tolerance * _flatness(residual), min(3.0 * noise, 1.6 * tolerance))
     distance = np.linalg.norm(smooth - model, axis=-1)
     background = _flood(distance < limit)
 
@@ -167,6 +167,14 @@ def _segment(lab: Floats, tolerance: float) -> Mask:
     subject = subject[radius:-radius, radius:-radius]
     subject = _drop_specks(subject)
     return subject & ~_open_holes(subject, distance, limit, (distance < limit) | shaded)
+
+
+def _flatness(residual: NDArray[Any]) -> float:
+    """Share of the tolerance to use: a clean studio backdrop needs little, which saves pale subjects."""
+    backdrop = residual[residual < _PLAIN_LIMIT]
+    if len(backdrop) == 0:
+        return 1.0
+    return float(np.clip(0.35 + 20.0 * np.quantile(backdrop, 0.9), 0.35, 1.0))
 
 
 def _ground(lab: Floats, background: Mask, limit: float) -> Mask:

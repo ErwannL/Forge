@@ -13,7 +13,7 @@ et des workers qui ne parlent qu'à l'API.
               HTTP interne + WORKER_TOKEN (/internal/v1/worker)
                                │
                   ┌────────────┴────────────┐
-                  │ worker Python (CPU)      │  providers: forge/pixelate
+                  │ worker Python (CPU)      │  providers: forge/*
                   │ worker GPU loué (futur)  │  providers: modèles IA
                   └──────────────────────────┘
 ```

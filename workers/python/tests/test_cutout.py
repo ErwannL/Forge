@@ -93,3 +93,12 @@ def test_tolerance_bounds() -> None:
     image, _ = ball(64)
     for tolerance in (0, 100, 1000):
         assert remove_background(image, tolerance=tolerance).size == (64, 64)
+
+
+def test_pale_subject_survives_on_a_flat_backdrop() -> None:
+    """Glass, snow or clouds are close to a studio backdrop without being part of it."""
+    image = Image.new("RGB", (256, 256), (230, 230, 235))
+    ImageDraw.Draw(image).ellipse((60, 60, 196, 196), fill=(200, 224, 240))
+    alpha = np.asarray(remove_background(image))[..., 3]
+    assert alpha[128, 128] == 255
+    assert alpha[10, 10] == 0

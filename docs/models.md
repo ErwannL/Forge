@@ -9,6 +9,9 @@ document est un relevé technique, pas un avis juridique.
 Ils tournent sur CPU, sans poids de modèle. Paramètres et licences détaillées figurent dans le
 catalogue (`apps/api/src/catalog/models/`).
 
+`forge/music` utilise FluidSynth (LGPL-2.1, lancé comme programme externe) et la SoundFont MuseScore
+General (MIT, échantillons en partie CC0 ou domaine public).
+
 | Id                     | Rôle                 |
 | ---------------------- | -------------------- |
 | `forge/pixelate`       | Image → pixel art    |

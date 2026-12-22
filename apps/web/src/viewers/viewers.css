@@ -441,6 +441,15 @@
   background: color-mix(in srgb, var(--fv-text) 5%, transparent);
   color: var(--fv-muted);
 }
+/* Source pickers show tiny tiles: the duration alone tells sounds apart. */
+.fv-tile {
+  container-type: size;
+}
+@container (max-height: 5rem) {
+  .fv-tile-badge {
+    display: none;
+  }
+}
 .fv-tile-badge {
   font-size: 0.75rem;
   font-weight: 600;
