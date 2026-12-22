@@ -54,7 +54,8 @@ def detect_pixel_size(rgba: NDArray[np.uint8]) -> tuple[float, int, int] | None:
         return None
     limit = min(64.0, min(width, height) / 8)
     periods = {float(p) for p in range(2, int(limit) + 1)}
-    periods |= {width / n for n in range(12, 193) if 2 <= width / n <= limit}
+    # Below 3 pixels, the tolerance around fractional lattice lines covers nearly every pixel.
+    periods |= {width / n for n in range(12, 193) if 3 <= width / n <= limit}
     for period in sorted(periods, reverse=True):
         offsets = []
         for profile in profiles:

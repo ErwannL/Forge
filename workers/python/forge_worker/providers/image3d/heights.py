@@ -20,10 +20,11 @@ from .subject import Floats, Subject, luminance, raster_mask
 _SOLVE_SIDE = 288
 
 
-def solve_volume(signed: Array, absorption: Array) -> Array:
+def solve_volume(signed: Array, absorption: Array, floor: NDArray[np.bool_] | None = None) -> Array:
     """Solves -lap(u) + absorption * u = 4 inside (signed > 0) with u = 0 on the sub-pixel outline.
 
-    With no absorption, sqrt(u) of a disc is exactly a hemisphere.
+    With no absorption, sqrt(u) of a disc is exactly a hemisphere. Cells of `floor` rest on the ground:
+    the volume does not shrink to nothing below them.
     """
     inside = signed > 0
     count = int(inside.sum())
@@ -43,7 +44,10 @@ def solve_volume(signed: Array, absorption: Array) -> Array:
         beyond = padded_signed[ys + 1 + dy, xs + 1 + dx]
         # Outside neighbours: the zero lies at a fraction of the grid step (ghost fluid method).
         fraction = np.clip(centre / np.maximum(centre - np.minimum(beyond, 0), 1e-9), 0.15, 1.0)
-        diagonal += np.where(neighbour >= 0, 1.0, 1.0 / fraction)
+        border = 1.0 / fraction
+        if floor is not None and dy == 1:
+            border = np.where(floor[ys, xs], 0.0, border)
+        diagonal += np.where(neighbour >= 0, 1.0, border)
         rows = np.nonzero(neighbour >= 0)[0]
         bands.append(csc_array((-np.ones(len(rows)), (rows, neighbour[rows])), shape=(count, count)))
     matrix = csc_array(sum(bands[1:], bands[0]) + diags_array(diagonal))
@@ -53,9 +57,11 @@ def solve_volume(signed: Array, absorption: Array) -> Array:
     return np.asarray(np.maximum(u, 0.0))
 
 
-def signed_distance(outlines: list[Outline], size: tuple[int, int], step: float) -> Array:
-    """Distance to the outlines sampled every `step` working pixels, positive inside."""
-    tree = outline_tree([np.vstack([p[:-1] for p in o.pieces]) for o in outlines])
+def signed_distance(
+    outlines: list[Outline], size: tuple[int, int], step: float, tree: cKDTree | None = None
+) -> Array:
+    """Distance to the outlines (or to `tree`) sampled every `step` working pixels, positive inside."""
+    tree = tree or outline_tree([np.vstack([p[:-1] for p in o.pieces]) for o in outlines])
     width, height = size
     ys, xs = np.mgrid[0 : int(np.ceil(height / step)) + 1, 0 : int(np.ceil(width / step)) + 1] * step
     distance = tree.query(np.column_stack([xs.reshape(-1), ys.reshape(-1)]))[0].reshape(xs.shape)
@@ -84,6 +90,17 @@ class Volume:
     detail: Array
     #: Largest half-thickness, in working pixels.
     peak: float
+    #: Points of the outline where the volume closes, i.e. all but the sole it stands on.
+    rim: cKDTree
+    #: Radius of the largest disc of the silhouette covering each cell: how thick the part there is.
+    girth: Array
+
+    def clearance(self, points: Array) -> Array:
+        """Distance to the outline, ignoring the sole."""
+        return np.asarray(self.rim.query(points)[0])
+
+    def part_radius(self, points: Array) -> Array:
+        return _sample(self.girth, points, self.step)
 
     def _height(self, solution: Array, points: Array, distance: Array) -> Array:
         """sqrt(u) with the exact outline distance near the border, where the root is steep."""
@@ -112,16 +129,52 @@ class Volume:
         return np.asarray(np.maximum(sculpted, 0.3 * base))
 
 
-def build_volume(subject: Subject, outlines: list[Outline]) -> Volume:
+def _rim_tree(outlines: list[Outline], size: tuple[int, int], *, standing: bool) -> tuple[cKDTree, float]:
+    """Outline points where the volume closes, and the height of the ground (infinite without a sole).
+
+    The sole is the flat part of the outline at the very bottom: feet, a trunk, walls. A ball has none.
+    """
+    points = np.vstack([p[:-1] for o in outlines for p in o.pieces])
+    if standing:
+        extent = max(size)
+        ground = points[:, 1].max() - 0.014 * extent
+        low = points[:, 1] > ground
+        columns = np.unique(np.round(points[low, 0]))
+        # A curved bottom also has a short flat stretch: ask for more than a circle of that width has.
+        breadth = len(np.unique(np.round(points[points[:, 1] > ground - 0.036 * extent, 0])))
+        if len(columns) > max(0.05 * extent, 0.66 * breadth) and (~low).sum() > 8:
+            return outline_tree([points[~low]]), float(ground)
+    return outline_tree([points]), np.inf
+
+
+def _girth(signed: Array) -> Array:
+    """For each cell, radius of the largest inscribed disc that contains it."""
+    peak = float(signed.max(initial=0.0))
+    result = np.maximum(signed, 0.0)
+    for radius in np.linspace(0, peak, 26)[1:-1]:
+        reach = ndimage.distance_transform_edt(signed < radius)
+        result = np.where((signed > 0) & (reach <= radius), np.maximum(result, radius), result)
+    # Carried past the outline, where points are sampled between inner and outer cells.
+    nearest = ndimage.distance_transform_edt(signed < 1.5, return_distances=False, return_indices=True)
+    return np.asarray(result[tuple(nearest)] if (signed >= 1.5).any() else result)
+
+
+def build_volume(subject: Subject, outlines: list[Outline], *, standing: bool = False) -> Volume:
+    """`standing` gives the subject a flat sole where its outline is flat at the bottom."""
     width, height = subject.size
     step = max(1.0, max(width, height) / _SOLVE_SIDE)
-    signed = signed_distance(outlines, (width, height), step)
-    base = solve_volume(signed / step, np.zeros(signed.shape)) * step**2
+    rim, ground = _rim_tree(outlines, (width, height), standing=standing)
+    true_signed = signed_distance(outlines, (width, height), step)
+    signed = signed_distance(outlines, (width, height), step, rim) if standing else true_signed
+    floor = np.zeros(signed.shape, dtype=bool)
+    floor[np.arange(signed.shape[0]) * step > ground - 2 * step] = True
+    base = solve_volume(signed / step, np.zeros(signed.shape), floor) * step**2
+    girth = _girth(true_signed / step) * step
     edges, detail = _image_relief(subject, signed.shape, step)
     interior = np.clip(signed / (3 * step) - 0.7, 0, 1)
-    regions = solve_volume(signed / step, 0.9 * edges * interior) * step**2
+    regions = solve_volume(signed / step, 0.9 * edges * interior, floor) * step**2
     regions = np.where(signed > 0, ndimage.gaussian_filter(regions, 0.9), 0)
-    return Volume(step, signed, base, regions, detail, float(np.sqrt(base.max(initial=1.0))))
+    return Volume(step, signed, base, regions, detail, float(np.sqrt(base.max(initial=1.0))), rim, girth)
 
 
 def _image_relief(subject: Subject, shape: tuple[int, ...], step: float) -> tuple[Array, Array]:

@@ -17,6 +17,7 @@ from forge_worker.providers.base import JobCancelled, JobContext, ProviderError
 from forge_worker.providers.image3d import ImageTo3DProvider, provider, subject
 from forge_worker.providers.image3d.contour import marching_squares, signed_area
 from forge_worker.providers.image3d.lathe import find_tilt
+from forge_worker.providers.image3d.pixels import smooth_pixel_art
 from forge_worker.providers.image3d.subject import drawn_outline
 
 
@@ -31,7 +32,7 @@ def run(tmp_path: Path, image: Image.Image, **params: Any) -> list[Path]:
     source, out = tmp_path / "in.png", tmp_path / "out"
     image.save(source)
     out.mkdir(exist_ok=True)
-    params = {"quality": "low", "textureSize": "512", **params}
+    params = {"mode": "inflate", "quality": "low", "textureSize": "512", **params}
     ctx = JobContext("job", params, [source], out, time.monotonic() + 60)
     return [o.path for o in ImageTo3DProvider().run(ctx)]
 
@@ -252,3 +253,57 @@ def test_cancellation_is_honoured(tmp_path: Path) -> None:
     ctx.cancel_event.set()
     with pytest.raises(JobCancelled):
         ImageTo3DProvider().run(ctx)
+
+
+def house() -> Image.Image:
+    image = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.polygon([(120, 15), (225, 105), (15, 105)], fill=(190, 60, 50, 255))
+    draw.rectangle([30, 105, 210, 225], fill=(230, 210, 170, 255))
+    return image
+
+
+def depth_near(glb: Glb, share: float) -> float:
+    """Depth of the model around a height given as a share of its total height."""
+    y = glb.positions[:, 1]
+    near = np.abs(y - y.min() - share * np.ptp(y)) < 0.03 * np.ptp(y)
+    return float(np.ptp(glb.positions[near, 2]))
+
+
+def test_auto_gives_straight_walls_to_a_house_and_rounds_a_ball(tmp_path: Path) -> None:
+    for name in ("house", "ball"):
+        (tmp_path / name).mkdir()
+    built = Glb(run(tmp_path / "house", house(), mode="auto")[0])
+    built.assert_closed()
+    # As deep at the foot of the walls as half way up, where an inflated shape would taper to an edge.
+    assert depth_near(built, 0.02) > 0.9 * depth_near(built, 0.3)
+    ball = Glb(run(tmp_path / "ball", disc(), mode="auto")[0])
+    assert depth_near(ball, 0.02) < 0.6 * depth_near(ball, 0.5)
+
+
+def test_an_inflated_subject_stands_on_flat_feet(tmp_path: Path) -> None:
+    image = Image.new("RGBA", (200, 300), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.ellipse([20, 10, 180, 170], fill=(60, 160, 70, 255))
+    draw.rectangle([80, 160, 120, 290], fill=(120, 80, 50, 255))
+    glb = Glb(run(tmp_path, image)[0])
+    glb.assert_closed()
+    sole = glb.positions[glb.positions[:, 1] < 0.02 * glb.extent[1]]
+    assert np.ptp(sole[:, 2]) > 0.5 * np.ptp(sole[:, 0])
+
+
+def test_pixel_art_is_redrawn_without_steps_nor_outline() -> None:
+    sprite = np.zeros((20, 20, 4), dtype=np.uint8)
+    ys, xs = np.mgrid[0:20, 0:20]
+    distance = np.hypot(ys - 9.5, xs - 9.5)
+    sprite[distance < 9] = (20, 16, 24, 255)
+    sprite[distance < 7.6] = (220, 60, 50, 255)
+    smooth = smooth_pixel_art(Image.fromarray(sprite), cut_out=True, tolerance=24, peel=True)
+    assert smooth is not None and max(smooth.size) > 400
+    pixels = np.asarray(smooth)
+    inside = pixels[..., 3] > 0
+    assert (pixels[inside][:, 0] > 150).all()
+
+    assert inside[pixels.shape[0] // 2, pixels.shape[1] // 2]
+    photo = Image.effect_noise((300, 300), 60).convert("RGBA")
+    assert smooth_pixel_art(photo, cut_out=True, tolerance=24, peel=True) is None

@@ -102,3 +102,23 @@ def test_pale_subject_survives_on_a_flat_backdrop() -> None:
     alpha = np.asarray(remove_background(image))[..., 3]
     assert alpha[128, 128] == 255
     assert alpha[10, 10] == 0
+
+
+def test_a_pale_part_close_to_the_backdrop_stays_attached() -> None:
+    image = Image.new("RGB", (512, 512), (240, 235, 225))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle([215, 250, 297, 440], fill=(245, 232, 210))
+    draw.pieslice([90, 80, 422, 420], 180, 360, fill=(214, 50, 48))
+    draw.ellipse([235, 300, 249, 324], fill=(40, 30, 40))
+    alpha = np.asarray(remove_background(image))[..., 3]
+    assert alpha[400, 256] == 255 and alpha[400, 90] == 0
+
+
+def test_a_landscape_is_left_whole() -> None:
+    y = np.linspace(0, 1, 300)[:, None]
+    sky = np.stack([60 + 150 * y, 90 + 110 * y, 160 + 40 * y], axis=-1).repeat(480, axis=1)
+    image = Image.fromarray(sky.astype(np.uint8))
+    draw = ImageDraw.Draw(image)
+    for x in range(0, 480, 60):
+        draw.polygon([(x + 5, 260), (x + 25, 180), (x + 45, 260)], fill=(20, 60, 40))
+    assert np.asarray(remove_background(image))[..., 3].min() == 255

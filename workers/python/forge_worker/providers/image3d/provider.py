@@ -13,25 +13,29 @@ from ..meshio import write_glb, write_obj_zip
 from ..params import BoolParam, EnumParam, IntParam, Param
 from .atlas import FINISHES
 from .lathe import find_tilt, lathe, straighten
+from .pixels import smooth_pixel_art
 from .planar import MeshingError
 from .render import Renderer
-from .shapes import Model, Options, extrude, inflate, relief
+from .shapes import Model, Options, extrude, inflate, natural, relief, solid
 from .subject import Subject, load_subject
 from .surface import place, to_mesh
 
 _BUDGETS = {"low": 2_000, "medium": 12_000, "high": 40_000}
 _FRAMES = 24
 _PREVIEW_SIDE = 384
+_BUILDERS = {"auto": natural, "inflate": inflate, "solid": solid, "extrude": extrude}
+#: Modes that give the subject a volume, as opposed to those that keep it flat.
+_SCULPTED = ("auto", "inflate", "solid", "lathe")
 
 
 class ImageTo3DProvider(Provider):
     model_id = "forge/image-to-3d"
-    version = "1.0.0"
+    version = "1.1.0"
     kind = "algorithmic"
     min_inputs = 1
     max_inputs = 1
     params: ClassVar[tuple[Param, ...]] = (
-        EnumParam("mode", "inflate", ("inflate", "lathe", "extrude", "relief")),
+        EnumParam("mode", "auto", ("auto", "inflate", "solid", "lathe", "extrude", "relief")),
         EnumParam("quality", "medium", ("low", "medium", "high")),
         IntParam("sizeCm", 100, 1, 10_000),
         IntParam("depth", 100, 10, 300),
@@ -59,7 +63,7 @@ class ImageTo3DProvider(Provider):
         ctx.set_stage("processing")
         budget = _BUDGETS[params["quality"]]
         options = Options(
-            depth=params["depth"] / 100 * (0.85 if params["mode"] == "inflate" else 1.0),
+            depth=params["depth"] / 100,
             detail=params["detail"] / 100,
             smoothing=params["smoothing"],
             bevel=params["bevel"] / 100,
@@ -73,12 +77,23 @@ class ImageTo3DProvider(Provider):
         full_frame = (
             params["mode"] == "relief" and not params["removeBackground"] and params["base"] != "none"
         )
+        sculpted = params["mode"] in _SCULPTED
+        if sculpted:
+            smooth = smooth_pixel_art(
+                image,
+                cut_out=params["removeBackground"],
+                tolerance=params["tolerance"],
+                peel=params["eraseOutline"],
+            )
+            if smooth:
+                image, options = smooth, replace(options, from_pixels=True)
+            ctx.check()
         subject = load_subject(
             image,
             cut_out=params["removeBackground"],
             tolerance=params["tolerance"],
             # Flat shapes keep their drawn line: it is part of the design and does not stretch.
-            erase_outline=params["eraseOutline"] and params["mode"] in ("inflate", "lathe"),
+            erase_outline=params["eraseOutline"] and sculpted,
             keep_everything=full_frame,
         )
         ctx.check()
@@ -129,7 +144,7 @@ def _build(ctx: JobContext, subject: Subject, mode: str, options: Options, *, fu
         try:
             if mode == "relief":
                 return relief(subject, attempt, full_frame=full_frame)
-            return extrude(subject, attempt) if mode == "extrude" else inflate(subject, attempt)
+            return _BUILDERS[mode](subject, attempt)
         except MeshingError:
             continue
     raise ProviderError("invalid_input", "The outline is too intricate to be meshed", retryable=False)

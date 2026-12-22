@@ -122,17 +122,8 @@ def _cut_out(pixels: Pixels) -> Pixels:
     """Without its background, or unchanged when that would leave nothing."""
     if (pixels == pixels[0, 0]).all():
         return pixels
-    source = Image.fromarray(pixels)
-    cut = np.array(remove_background(source))
+    cut = np.array(remove_background(Image.fromarray(pixels)))
     solid = cut[..., 3] >= 128
-    if solid.any() and not solid.all() and _largest_share(solid) < 0.985:
-        # In several pieces: part of the subject resembles the backdrop. Be stricter if that joins them.
-        for tolerance in (14, 8, 4):
-            stricter = np.array(remove_background(source, tolerance=tolerance))
-            kept = stricter[..., 3] >= 128
-            if _largest_share(kept) >= 0.985 and kept.mean() < min(0.9, 4 * solid.mean()):
-                cut, solid = stricter, kept
-                break
     if not solid.any():
         return pixels
     # Slits inside the subject thinner than a voxel are details in the background color, not openings.
@@ -144,12 +135,6 @@ def _cut_out(pixels: Pixels) -> Pixels:
         restored = slits & keep[labels]
         cut[restored] = pixels[restored]
     return cut
-
-
-def _largest_share(solid: Mask) -> float:
-    """Part of the area held by the biggest connected piece."""
-    labels, _ = ndimage.label(solid)
-    return float(np.bincount(labels.ravel())[1:].max(initial=0)) / max(1, int(solid.sum()))
 
 
 def _cut_out_native(pixels: Pixels) -> Pixels:
