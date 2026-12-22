@@ -26,7 +26,7 @@ _ZIP_LIMIT = 95 * 1024 * 1024
 
 class MusicProvider(Provider):
     model_id = "forge/music"
-    version = "1.0.0"
+    version = "1.0.1"
     kind = "algorithmic"
     params: ClassVar[tuple[Param, ...]] = (
         EnumParam("style", "orchestral-epic", tuple(STYLES)),

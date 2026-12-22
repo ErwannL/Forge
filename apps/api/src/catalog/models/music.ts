@@ -166,7 +166,7 @@ const musicParams: ModelParamDto[] = [
 
 const music = defineModel({
   id: 'forge/music',
-  version: '1.0.0',
+  version: '1.0.1',
   name: 'Compositeur (algorithmique)',
   description:
     'Compose un morceau instrumental original : harmonie, mélodie, arrangement, mixage et mastering ' +

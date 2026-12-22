@@ -539,6 +539,7 @@ ACOUSTIC: dict[str, Style] = {
         space=(2.2, 22, 0.5),
         warmth=0.2,
         loudness=-16.0,
+        air=1.5,
         layers=(
             Layer(
                 "Piano Right Hand",
@@ -551,7 +552,7 @@ ACOUSTIC: dict[str, Style] = {
                 reverb=0.3,
                 pan=0.08,
                 touch=20,
-                eq=((4500, 7.0, 0.6),),
+                eq=((4500, 7.0, 0.6), (9500, 9.0, 0.7)),
             ),
             Layer(
                 "Piano Inner Voice",
@@ -567,7 +568,7 @@ ACOUSTIC: dict[str, Style] = {
                 reverb=0.3,
                 pan=0.05,
                 touch=14,
-                eq=((4500, 6.0, 0.6),),
+                eq=((4500, 6.0, 0.6), (9500, 8.0, 0.7)),
             ),
             Layer(
                 "Piano Left Hand",
@@ -580,7 +581,7 @@ ACOUSTIC: dict[str, Style] = {
                 reverb=0.28,
                 pan=-0.1,
                 touch=12,
-                eq=((3500, 5.0, 0.6),),
+                eq=((3500, 5.0, 0.6), (9000, 6.0, 0.7)),
             ),
             Layer(
                 "Strings",
@@ -622,6 +623,7 @@ ACOUSTIC: dict[str, Style] = {
         space=(4.0, 40, 0.5),
         warmth=0.3,
         loudness=-16.0,
+        air=1.5,
         transitions="cinematic",
         layers=(
             Layer(

@@ -943,7 +943,7 @@
   },
   {
     "id": "forge/music",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "algorithmic",
     "minInputs": 0,
     "maxInputs": 0,
@@ -1063,7 +1063,7 @@
   },
   {
     "id": "forge/sfx",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "algorithmic",
     "minInputs": 0,
     "maxInputs": 0,

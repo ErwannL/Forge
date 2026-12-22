@@ -39,7 +39,7 @@ class Settings:
 
 class SfxProvider(Provider):
     model_id = "forge/sfx"
-    version = "1.0.0"
+    version = "1.0.1"
     kind = "algorithmic"
     params = (
         EnumParam("category", AUTO, (AUTO, *SOUNDS)),

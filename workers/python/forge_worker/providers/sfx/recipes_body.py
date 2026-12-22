@@ -577,7 +577,8 @@ def _voice(s: Synth, seconds: float, pitch: Arr, openness: Arr, rough: float) ->
         (3400.0 * size, 900.0 * size, 0.42),
     ]
     voiced = formants(source, tract)
-    return unit(saturate(unit(voiced), 1.2 + 2.6 * rough, 0.2))
+    # A long throat radiates little treble: without this, big animals hiss like a small speaker.
+    return unit(lowpass(saturate(unit(voiced), 1.2 + 2.6 * rough, 0.2), 4200 * size, 1))
 
 
 def creature_growl(s: Synth) -> Arr:
@@ -636,6 +637,15 @@ def heartbeat_loop(s: Synth) -> Arr:
                 0.09, 0.012, 0.08
             )
             at = i * period + offset
+            # The knock against the ribs carries the beat on phones and laptops, which play no bass.
+            knock = modal(
+                np.array([210.0, 340.0, 520.0, 790.0]) * s.freq * f / 62,
+                np.array([0.09, 0.07, 0.05, 0.035]),
+                np.array([1.0, 0.7, 0.45, 0.25]),
+                0.12,
+                contact_ms=2.5,
+            )
+            s.add(out, unit(knock), at + 0.004, 1.1 * level * s.jit(1, 0.06))
             s.add(out, beat, at, level * s.jit(1, 0.05))
             s.add(out, unit(valve), at, 0.5 * level)
     t = time_axis(seconds)[: s.n]
