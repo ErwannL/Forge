@@ -372,6 +372,117 @@
     ]
   },
   {
+    "id": "forge/tileset",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "upper",
+        "type": "enum",
+        "default": "grass",
+        "options": [
+          "grass",
+          "forest",
+          "autumn",
+          "dirt",
+          "sand",
+          "snow",
+          "ice",
+          "rock",
+          "cobblestone",
+          "dungeon",
+          "water",
+          "deep-water",
+          "swamp",
+          "lava",
+          "void"
+        ]
+      },
+      {
+        "name": "lower",
+        "type": "enum",
+        "default": "water",
+        "options": [
+          "grass",
+          "forest",
+          "autumn",
+          "dirt",
+          "sand",
+          "snow",
+          "ice",
+          "rock",
+          "cobblestone",
+          "dungeon",
+          "water",
+          "deep-water",
+          "swamp",
+          "lava",
+          "void"
+        ]
+      },
+      {
+        "name": "tileSize",
+        "type": "enum",
+        "default": "16",
+        "options": [
+          "16",
+          "32",
+          "48",
+          "64"
+        ]
+      },
+      {
+        "name": "cliff",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "ragged",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "decoration",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 250
+      },
+      {
+        "name": "outline",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "hue",
+        "type": "integer",
+        "default": 0,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "name": "saturation",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 200
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
     "id": "forge/texture",
     "version": "1.0.0",
     "kind": "algorithmic",

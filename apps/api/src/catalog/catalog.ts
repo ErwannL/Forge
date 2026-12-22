@@ -8,6 +8,7 @@ import { sfxModels } from './models/sfx.js';
 import { spriteAnimateModels } from './models/spriteAnimate.js';
 import { spriteDirectionsModels } from './models/spriteDirections.js';
 import { textureModels } from './models/texture.js';
+import { tilesetModels } from './models/tileset.js';
 import { voxelizeModels } from './models/voxelize.js';
 
 /**
@@ -19,6 +20,7 @@ export const CATALOG: readonly CatalogModel[] = [
   ...pixelateModels,
   ...spriteAnimateModels,
   ...spriteDirectionsModels,
+  ...tilesetModels,
   ...textureModels,
   ...image3dModels,
   ...voxelizeModels,

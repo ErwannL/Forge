@@ -12,6 +12,7 @@ facultative (voir [docs/integration-orqea.md](docs/integration-orqea.md)).
 | Sprites   | `forge/pixelate` 2.0               | Image → pixel art : détourage, palettes, contours, retour à la grille native             | ✅ disponible          |
 | Sprites   | `forge/sprite-animate`             | Un sprite → 13 animations (marche, course, attaque…) : GIF/WebP, spritesheet, atlas JSON | ✅ disponible          |
 | Sprites   | `forge/sprite-directions`          | Un personnage de face → 4 ou 8 directions, avec la marche : GIF, spritesheet, atlas JSON | ✅ disponible          |
+| Sprites   | `forge/tileset`                    | 15 terrains à relier deux par deux : 32 tuiles, projet Tiled prêt à peindre              | ✅ disponible          |
 | Textures  | `forge/texture`                    | 24 matières raccordables ou votre image : cartes PBR, aperçu éclairé, GLB, ZIP           | ✅ disponible          |
 | 3D        | `forge/image-to-3d`                | Image → maillage fermé et texturé (gonflé, construit, tourné, extrudé…) : GLB, OBJ, LOD  | ✅ disponible          |
 | 3D        | `forge/voxelize`                   | Image → voxel art, personnages animés : GLB, `.vox`, OBJ                                 | ✅ disponible          |

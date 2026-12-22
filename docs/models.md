@@ -17,6 +17,7 @@ General (MIT, échantillons en partie CC0 ou domaine public).
 | `forge/pixelate`          | Image → pixel art           |
 | `forge/sprite-animate`    | Animation de sprites        |
 | `forge/sprite-directions` | Sprite en 4 ou 8 directions |
+| `forge/tileset`           | Tilesets raccordables       |
 | `forge/texture`           | Textures                    |
 | `forge/image-to-3d`       | Image → 3D                  |
 | `forge/voxelize`          | Image → voxels              |
