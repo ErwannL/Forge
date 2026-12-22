@@ -32,6 +32,7 @@ export interface AssetRow {
   source_job_id: string | null;
   parent_asset_id: string | null;
   external_ref: string | null;
+  metadata: { durationMs?: number };
   created_at: Date;
 }
 
@@ -87,6 +88,7 @@ export function assetDto(r: AssetRow): AssetDto {
     sha256: r.sha256,
     width: r.width,
     height: r.height,
+    durationMs: r.metadata.durationMs ?? null,
     sourceJobId: r.source_job_id,
     parentAssetId: r.parent_asset_id,
     externalRef: r.external_ref,

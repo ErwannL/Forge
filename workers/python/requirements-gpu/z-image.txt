@@ -1,0 +1,11 @@
+# Z-Image-Turbo through diffusers. The PyPI build of torch 2.8 ships CUDA 12.8 (RTX 50 included).
+# The worker itself is installed with --no-deps, so its own libraries are listed here too.
+torch==2.8.0
+diffusers==0.43.0
+transformers==5.27.1
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface-hub==2.8.0
+numpy==2.4.6
+scipy==1.17.1
+pillow==12.3.0

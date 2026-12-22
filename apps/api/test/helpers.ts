@@ -31,6 +31,7 @@ export function testEnv(overrides: Record<string, string> = {}): NodeJS.ProcessE
     JOB_MAX_ATTEMPTS: '2',
     JOB_REAPER_INTERVAL_SECONDS: '5',
     UPLOAD_MAX_BYTES: '200000',
+    OUTPUT_MAX_BYTES: '400000',
     UPLOAD_MAX_PIXELS: '4000000',
     QUOTA_DAILY_UNITS: '5',
     QUOTA_MAX_ACTIVE_JOBS: '3',

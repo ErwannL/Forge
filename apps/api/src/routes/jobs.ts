@@ -35,7 +35,7 @@ export const jobRoutes =
             projectId: z.string().uuid(),
             modelId: z.string().min(1).max(200),
             params: z.record(z.string(), z.unknown()).default({}),
-            inputAssetIds: z.array(z.string().uuid()).min(1).max(8),
+            inputAssetIds: z.array(z.string().uuid()).max(8).default([]),
             externalRef: z.string().trim().min(1).max(200).nullable().optional(),
           }),
         },

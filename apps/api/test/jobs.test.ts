@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { findModel } from '../src/catalog/catalog.js';
+import { createJob } from '../src/jobs/jobService.js';
 import {
   createProject,
   type Harness,
@@ -10,6 +12,8 @@ import {
   uploadPng,
   workerHeaders,
 } from './helpers.js';
+
+type Response = Awaited<ReturnType<typeof submit>>;
 
 let h: Harness;
 let s: Session;
@@ -39,7 +43,7 @@ async function submit(extra: Record<string, unknown> = {}, headers: Record<strin
     payload: {
       projectId,
       modelId: 'forge/pixelate',
-      params: { pixelSize: 4 },
+      params: { spriteSize: 32 },
       inputAssetIds: [assetId],
       ...extra,
     },
@@ -89,14 +93,9 @@ describe('job submission', () => {
     const res = await submit();
     expect(res.statusCode).toBe(202);
     const job = res.json();
-    expect(job).toMatchObject({ status: 'queued', modelVersion: '1.0.0', attempts: 0 });
-    expect(job.params).toEqual({
-      pixelSize: 4,
-      paletteColors: 16,
-      outputScale: 1,
-      dither: false,
-      transparentBackground: false,
-    });
+    expect(job).toMatchObject({ status: 'queued', modelVersion: '2.0.0', attempts: 0 });
+    const defaults = findModel('forge/pixelate')?.paramsSchema.parse({});
+    expect(job.params).toEqual({ ...defaults, spriteSize: 32 });
     expect((await usage()).unitsUsed).toBe(1);
   });
 
@@ -107,7 +106,7 @@ describe('job submission', () => {
     expect(second.statusCode).toBe(200);
     expect(second.json().id).toBe(first.json().id);
     expect((await usage()).unitsUsed).toBe(1);
-    const reused = await submit({ params: { pixelSize: 9 } }, key);
+    const reused = await submit({ params: { spriteSize: 48 } }, key);
     expect(reused.statusCode).toBe(409);
   });
 
@@ -115,7 +114,7 @@ describe('job submission', () => {
     expect((await submit({ modelId: 'stabilityai/triposr' })).json().error.code).toBe(
       'model_unavailable',
     );
-    expect((await submit({ params: { pixelSize: 1000 } })).statusCode).toBe(400);
+    expect((await submit({ params: { spriteSize: 1000 } })).statusCode).toBe(400);
     expect((await submit({ params: { shell: 'rm' } })).statusCode).toBe(400);
     const other = await signUp(h.app, `other${n}@example.com`);
     const otherProject = await createProject(h.app, other);
@@ -299,9 +298,55 @@ describe('model catalog', () => {
       availability: 'available',
       kind: 'algorithmic',
     });
-    expect(models.filter((m) => m.kind === 'ai').every((m) => m.availability === 'planned')).toBe(
+    // No AI model has been validated on a GPU yet: none may be advertised as available.
+    expect(models.filter((m) => m.kind === 'ai').every((m) => m.availability !== 'available')).toBe(
       true,
     );
+  });
+});
+
+describe('input rules', () => {
+  it('accepts models without input and enforces the number of inputs', async () => {
+    const music = await submit({ modelId: 'forge/music', params: {}, inputAssetIds: [] });
+    expect(music.statusCode).toBe(202);
+    const extra = await submit({ modelId: 'forge/music', params: {} });
+    expect(extra.json().error.code).toBe('invalid_inputs');
+    const missing = await submit({ inputAssetIds: [] });
+    expect(missing.json().error.code).toBe('invalid_inputs');
+  });
+
+  it('pages through jobs without skipping any', async () => {
+    const ids = [];
+    for (let i = 0; i < 3; i++) ids.push((await submit()).json().id);
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: Response = await h.app.inject({
+        method: 'GET',
+        url: `/v1/projects/${projectId}/jobs?limit=1${cursor ? `&cursor=${cursor}` : ''}`,
+        headers: s.headers,
+      });
+      seen.push(...page.json().items.map((j: { id: string }) => j.id));
+      cursor = page.json().nextCursor;
+    } while (cursor);
+    expect(seen).toEqual(ids.reverse());
+  });
+});
+
+describe('spending kill switch', () => {
+  it('blocks AI models until the owner enables them', async () => {
+    const blocked = { ...h.config, SPENDING_KILL_SWITCH: true };
+    await expect(
+      createJob(h.db, blocked, {
+        ownerId: projectId,
+        projectId,
+        modelId: 'tongyi/z-image-turbo',
+        params: {},
+        inputAssetIds: [],
+        externalRef: null,
+        idempotencyKey: null,
+      }),
+    ).rejects.toMatchObject({ code: 'spending_disabled' });
   });
 });
 

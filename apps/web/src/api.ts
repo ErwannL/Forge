@@ -63,6 +63,15 @@ async function request<T>(
   return data as T;
 }
 
+export interface JobRequest {
+  projectId: string;
+  modelId: string;
+  params: Record<string, unknown>;
+  inputAssetIds: string[];
+}
+
+const after = (cursor?: string) => (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
+
 export const api = {
   me: () => request<UserDto>('GET', '/v1/auth/me'),
   login: (email: string, password: string) =>
@@ -74,24 +83,20 @@ export const api = {
   createProject: (name: string, description: string | null) =>
     request<ProjectDto>('POST', '/v1/projects', { name, description }),
   getProject: (id: string) => request<ProjectDto>('GET', `/v1/projects/${id}`),
-  listAssets: (projectId: string) =>
-    request<Page<AssetDto>>('GET', `/v1/projects/${projectId}/assets?limit=100`),
+  listAssets: (projectId: string, cursor?: string) =>
+    request<Page<AssetDto>>('GET', `/v1/projects/${projectId}/assets?limit=100${after(cursor)}`),
+  latestOutputs: (projectId: string, limit: number) =>
+    request<Page<AssetDto>>('GET', `/v1/projects/${projectId}/assets?kind=output&limit=${limit}`),
+  getAsset: (id: string) => request<AssetDto>('GET', `/v1/assets/${id}`),
   uploadAsset: (projectId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
     return request<AssetDto>('POST', `/v1/projects/${projectId}/assets`, form);
   },
-  listJobs: (projectId: string) =>
-    request<Page<JobDto>>('GET', `/v1/projects/${projectId}/jobs?limit=50`),
-  createJob: (
-    input: {
-      projectId: string;
-      modelId: string;
-      params: Record<string, unknown>;
-      inputAssetIds: string[];
-    },
-    idempotencyKey: string,
-  ) => request<JobDto>('POST', '/v1/jobs', input, { 'idempotency-key': idempotencyKey }),
+  listJobs: (projectId: string, cursor?: string) =>
+    request<Page<JobDto>>('GET', `/v1/projects/${projectId}/jobs?limit=50${after(cursor)}`),
+  createJob: (input: JobRequest, idempotencyKey: string) =>
+    request<JobDto>('POST', '/v1/jobs', input, { 'idempotency-key': idempotencyKey }),
   cancelJob: (id: string) => request<JobDto>('POST', `/v1/jobs/${id}/cancel`),
   listModels: () => request<{ items: ModelDto[] }>('GET', '/v1/models'),
   usage: () => request<UsageDto>('GET', '/v1/usage'),

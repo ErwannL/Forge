@@ -1,0 +1,236 @@
+import type { ModelParamDto } from '@forge/shared';
+import { type CatalogModel, defineModel, seedParam } from '../define.js';
+
+const musicParams: ModelParamDto[] = [
+  {
+    name: 'style',
+    type: 'enum',
+    label: 'Style',
+    description:
+      'Genre musical : il détermine l’harmonie, les instruments, le groove et le mixage.',
+    default: 'orchestral-epic',
+    options: [
+      'orchestral-epic',
+      'adventure',
+      'fantasy-tavern',
+      'lofi',
+      'synthwave',
+      'chiptune',
+      'drum-and-bass',
+      'ambient',
+      'piano',
+      'jazz',
+      'horror',
+      'uplifting',
+    ],
+    optionLabels: [
+      'Orchestral épique',
+      'Aventure / exploration',
+      'Taverne médiévale',
+      'Lo-fi',
+      'Synthwave',
+      'Chiptune 8 bits',
+      'Action (drum and bass)',
+      'Ambient',
+      'Piano solo',
+      'Jazz',
+      'Horreur',
+      'Vidéo positive / entraînante',
+    ],
+  },
+  {
+    name: 'mood',
+    type: 'enum',
+    label: 'Ambiance',
+    description: 'Oriente la gamme, le tempo et l’énergie du morceau.',
+    default: 'auto',
+    options: ['auto', 'heroic', 'happy', 'calm', 'melancholic', 'mysterious', 'tense'],
+    optionLabels: [
+      'Selon le style',
+      'Héroïque',
+      'Joyeuse',
+      'Calme',
+      'Mélancolique',
+      'Mystérieuse',
+      'Tendue',
+    ],
+  },
+  {
+    name: 'durationSeconds',
+    type: 'integer',
+    label: 'Durée (secondes)',
+    description:
+      'Durée exacte du morceau. Pour une boucle, la durée est ajustée à un nombre entier de mesures.',
+    default: 45,
+    min: 10,
+    max: 180,
+  },
+  {
+    name: 'loop',
+    type: 'boolean',
+    label: 'Boucle parfaite',
+    description:
+      'Sans introduction ni fin : le WAV se répète sans couture, réverbération comprise. ' +
+      'Dans un jeu, utilisez le WAV (le MP3 ajoute un court silence).',
+    default: false,
+  },
+  {
+    name: 'intensity',
+    type: 'integer',
+    label: 'Intensité',
+    description: 'De discret (0) à grandiose (100) : nombre d’instruments, batterie et nuances.',
+    default: 60,
+    min: 0,
+    max: 100,
+  },
+  {
+    name: 'melody',
+    type: 'boolean',
+    label: 'Mélodie principale',
+    description: 'À désactiver pour un fond sonore qui laisse la place à une voix.',
+    default: true,
+  },
+  {
+    name: 'tempo',
+    type: 'integer',
+    label: 'Tempo (BPM)',
+    description: '0 = automatique, choisi selon le style et la durée. Minimum effectif : 40.',
+    default: 0,
+    min: 0,
+    max: 200,
+    advanced: true,
+  },
+  {
+    name: 'key',
+    type: 'enum',
+    label: 'Tonalité',
+    description: 'Note fondamentale. Utile pour enchaîner plusieurs morceaux.',
+    default: 'auto',
+    options: ['auto', 'C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+    optionLabels: [
+      'Automatique',
+      'Do',
+      'Do♯',
+      'Ré',
+      'Mi♭',
+      'Mi',
+      'Fa',
+      'Fa♯',
+      'Sol',
+      'La♭',
+      'La',
+      'Si♭',
+      'Si',
+    ],
+    advanced: true,
+  },
+  {
+    name: 'scale',
+    type: 'enum',
+    label: 'Gamme',
+    description: 'Couleur harmonique. En automatique, elle suit le style et l’ambiance.',
+    default: 'auto',
+    options: [
+      'auto',
+      'major',
+      'minor',
+      'dorian',
+      'phrygian',
+      'lydian',
+      'mixolydian',
+      'harmonic-minor',
+    ],
+    optionLabels: [
+      'Automatique',
+      'Majeur',
+      'Mineur',
+      'Dorien',
+      'Phrygien',
+      'Lydien',
+      'Mixolydien',
+      'Mineur harmonique',
+    ],
+    advanced: true,
+  },
+  {
+    name: 'stems',
+    type: 'boolean',
+    label: 'Pistes séparées',
+    description:
+      'Ajoute un ZIP de pistes WAV (batterie, basse, harmonie, mélodie, textures) à remixer.',
+    default: false,
+    advanced: true,
+  },
+  seedParam,
+];
+
+const music = defineModel({
+  id: 'forge/music',
+  version: '1.0.0',
+  name: 'Compositeur (algorithmique)',
+  description:
+    'Compose un morceau instrumental original : harmonie, mélodie, arrangement, mixage et mastering ' +
+    '(48 kHz). Livre un WAV, un MP3 et un fichier MIDI modifiable. Règles musicales et instruments ' +
+    'échantillonnés sur CPU — ce n’est PAS un modèle d’IA.',
+  kind: 'algorithmic',
+  availability: 'available',
+  studio: 'music',
+  task: 'music-composition',
+  minInputs: 0,
+  maxInputs: 0,
+  inputMimeTypes: [],
+  outputMimeTypes: ['audio/wav', 'audio/mpeg', 'audio/midi', 'application/zip'],
+  params: musicParams,
+  presets: [
+    {
+      name: 'Combat de boss',
+      params: {
+        style: 'orchestral-epic',
+        mood: 'tense',
+        durationSeconds: 60,
+        loop: true,
+        intensity: 90,
+      },
+    },
+    { name: 'Carte du monde', params: { style: 'adventure', durationSeconds: 75, loop: true } },
+    {
+      name: 'Taverne animée',
+      params: { style: 'fantasy-tavern', mood: 'happy', durationSeconds: 60, loop: true },
+    },
+    {
+      name: 'Niveau rétro',
+      params: { style: 'chiptune', durationSeconds: 45, loop: true, intensity: 70 },
+    },
+    {
+      name: 'Lo-fi pour travailler',
+      params: { style: 'lofi', mood: 'calm', durationSeconds: 120, loop: true, intensity: 50 },
+    },
+    {
+      name: 'Course néon',
+      params: { style: 'synthwave', durationSeconds: 90, intensity: 75 },
+    },
+    {
+      name: 'Poursuite',
+      params: { style: 'drum-and-bass', mood: 'tense', durationSeconds: 60, intensity: 85 },
+    },
+    {
+      name: 'Fond pour voix off',
+      params: { style: 'uplifting', durationSeconds: 60, melody: false, intensity: 45 },
+    },
+    {
+      name: 'Manoir hanté',
+      params: { style: 'horror', mood: 'mysterious', durationSeconds: 60 },
+    },
+    { name: 'Scène émouvante', params: { style: 'piano', mood: 'melancholic' } },
+  ],
+  costUnits: 2,
+  timeoutSeconds: 300,
+  license: {
+    code: 'Forge (code propriétaire du projet) + NumPy/SciPy (BSD) + FluidSynth (LGPL-2.1, processus séparé)',
+    weights: null,
+    notes:
+      'Aucun poids de modèle. Instruments : SoundFont MuseScore_General (MIT). Le morceau est composé par les règles de Forge.',
+  },
+});
+
+export const musicModels: readonly CatalogModel[] = [music];

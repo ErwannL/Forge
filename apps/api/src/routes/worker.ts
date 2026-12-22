@@ -84,7 +84,7 @@ export const workerRoutes =
       '/jobs/:id/outputs',
       { schema: { hide: true, params: jobParams, querystring: workerBody } },
       async (req, reply) => {
-        const file = await req.file({ limits: { fileSize: config.UPLOAD_MAX_BYTES, files: 1 } });
+        const file = await req.file({ limits: { fileSize: config.OUTPUT_MAX_BYTES, files: 1 } });
         if (!file) throw new AppError(400, 'file_missing', 'Multipart field "file" is required');
         const asset = await workers.addOutput(
           req.params.id,

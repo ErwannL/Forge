@@ -5,29 +5,43 @@ référence et des paramètres), l'exécute de façon asynchrone sur des workers
 puis stocke, versionne et sert le résultat. Elle fonctionne seule ; l'intégration avec Orqea est
 facultative (voir [docs/integration-orqea.md](docs/integration-orqea.md)).
 
-## État réel (MVP)
+## Studios
 
-| Capacité                                                                              | État                                                             |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Comptes, sessions, clés API à scopes                                                  | ✅ disponible                                                    |
-| Projets, import d'images (type vérifié côté serveur), bibliothèque d'assets           | ✅ disponible                                                    |
-| Jobs asynchrones : file PostgreSQL, leases, heartbeats, retries, annulation, reaper   | ✅ disponible                                                    |
-| Idempotence (`Idempotency-Key`), quotas journaliers, ledger d'usage sans double débit | ✅ disponible                                                    |
-| Worker Python + provider **`forge/pixelate`** (image → sprite pixel art)              | ✅ disponible — **algorithmique, ce n'est pas de l'IA**          |
-| Interface web : projets, import, génération, suivi, aperçu, téléchargement            | ✅ disponible                                                    |
-| OpenAPI (`/docs`)                                                                     | ✅ disponible                                                    |
-| Modèles IA (TripoSR, Stable Fast 3D…)                                                 | 🗓️ planifiés — listés dans le catalogue, refusés à la soumission |
-| Stockage S3, webhooks signés, workers GPU loués, viewer 3D                            | 🗓️ planifiés ([ROADMAP.md](ROADMAP.md))                          |
+| Studio    | Modèle                             | Résultat                                                                                 | État                   |
+| --------- | ---------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------- |
+| Sprites   | `forge/pixelate` 2.0               | Image → pixel art : détourage, palettes, contours, retour à la grille native             | ✅ disponible          |
+| Sprites   | `forge/sprite-animate`             | Un sprite → 13 animations (marche, course, attaque…) : GIF/WebP, spritesheet, atlas JSON | ✅ disponible          |
+| Textures  | `forge/texture`                    | 24 matières raccordables ou votre image : cartes PBR, aperçu éclairé, GLB, ZIP           | ✅ disponible          |
+| 3D        | `forge/image-to-3d`                | Image → maillage fermé et texturé (gonflé, tourné, extrudé, bas-relief) : GLB, OBJ, LOD  | ✅ disponible          |
+| 3D        | `forge/voxelize`                   | Image → voxel art, personnages animés : GLB, `.vox`, OBJ                                 | ✅ disponible          |
+| Musique   | `forge/music`                      | Compositeur : 12 styles, 10 à 180 s, boucles, pistes séparées ; WAV 48 kHz, MP3, MIDI    | ✅ disponible          |
+| Bruitages | `forge/sfx`                        | 48 familles de sons, variations, boucles ; WAV 48 kHz 24 bits                            | ✅ disponible          |
+| Musique   | `ace-step/ace-step-1.5`            | Texte et paroles → musique                                                               | 🧪 IA, GPU, non validé |
+| Sprites   | `tongyi/z-image-turbo`             | Texte → image ou sprite                                                                  | 🧪 IA, GPU, non validé |
+| Voix      | `resemble/chatterbox-multilingual` | Texte → voix en 23 langues                                                               | 🧪 IA, GPU, non validé |
+| 3D        | `microsoft/trellis-2`              | Image → 3D PBR                                                                           | 🧪 IA, GPU, non validé |
 
-**Aucune génération IA n'est faite aujourd'hui.** L'environnement de développement n'a ni GPU ni
-accès à HuggingFace ; le seul provider exécutable est un traitement d'image déterministe,
-présenté comme tel dans l'API (`kind: "algorithmic"`) et dans l'interface (badge « non-IA »).
+**Les modèles `forge/*` ne sont pas de l'IA** : ce sont des moteurs algorithmiques sur CPU, présentés
+comme tels dans l'API (`kind: "algorithmic"`) et l'interface (badge « non-IA »). Ils ne comprennent pas
+une description libre et n'inventent pas ce que l'image ne montre pas.
+
+**Les quatre modèles IA n'ont jamais tourné sur un vrai GPU.** Leurs adaptateurs sont écrits et testés
+avec des poids factices ; ils restent bloqués tant que `SPENDING_KILL_SWITCH=true`. Mise en route :
+[docs/gpu-worker.md](docs/gpu-worker.md). La voix dépend entièrement d'eux.
+
+La plateforme fournit aussi : comptes et clés API à scopes, projets, file de jobs PostgreSQL (leases,
+retries, annulation), idempotence, quotas, OpenAPI (`/docs`). Reste planifié : stockage S3, webhooks
+signés, GPU loués à la demande ([ROADMAP.md](ROADMAP.md)).
 
 ## Prérequis
 
 - Node.js ≥ 20.11 (testé avec 22) et pnpm 10 (`corepack enable`)
 - PostgreSQL ≥ 14 (testé avec 16)
 - Python ≥ 3.11 pour le worker (testé avec 3.13)
+- Pour `forge/music` : FluidSynth, ffmpeg et une SoundFont General MIDI
+  (Debian/Ubuntu : `apt install fluidsynth ffmpeg musescore-general-soundfont`). Ailleurs, indiquer le
+  chemin d'un fichier `.sf2`/`.sf3` dans `FORGE_SOUNDFONT`. Sinon, retirer `forge/music` de
+  `FORGE_WORKER_PROVIDERS`.
 
 ## Démarrage local
 
@@ -95,6 +109,7 @@ vers une base contenant des données.
 - [SECURITY.md](SECURITY.md) — règles et signalement
 - [docs/api.md](docs/api.md) — API publique v1
 - [docs/worker-protocol.md](docs/worker-protocol.md) — protocole interne des workers
+- [docs/gpu-worker.md](docs/gpu-worker.md) — activer les modèles IA sur un GPU
 - [docs/models.md](docs/models.md) — modèles étudiés, licences vérifiées
 - [docs/storage.md](docs/storage.md) — stockage et rétention
 - [docs/integration-orqea.md](docs/integration-orqea.md) — contrat d'intégration (planifié)

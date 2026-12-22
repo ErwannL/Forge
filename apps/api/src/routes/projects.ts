@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { getOwnedAsset, storeImageAsset } from '../assets/assetService.js';
+import { getOwnedAsset, storeAsset } from '../assets/assetService.js';
 import { requireAuth } from '../auth/context.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { assetDto, projectDto, type AssetRow, type ProjectRow } from '../lib/mappers.js';
@@ -100,7 +100,7 @@ export const projectRoutes =
       const file = await req.file({ limits: { fileSize: config.UPLOAD_MAX_BYTES, files: 1 } });
       if (!file) throw new AppError(400, 'file_missing', 'Multipart field "file" is required');
       const data = await file.toBuffer();
-      const row = await storeImageAsset(db, storage, config, {
+      const row = await storeAsset(db, storage, config, {
         projectId: project.id,
         ownerId: p.userId,
         kind: 'input',

@@ -17,7 +17,7 @@ La référence complète (schémas générés depuis la validation zod) est serv
 | ---------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | GET/POST         | `/v1/projects`                        | pagination `?limit=&cursor=`                                                                         |
 | GET/PATCH/DELETE | `/v1/projects/:id`                    | DELETE refusé (`409 project_busy`) si des jobs sont actifs                                           |
-| POST             | `/v1/projects/:id/assets`             | multipart `file` ; PNG, JPEG, WEBP, GIF                                                              |
+| POST             | `/v1/projects/:id/assets`             | multipart `file` ; PNG, JPEG, WEBP, GIF, WAV, MP3, OGG, GLB                                          |
 | GET              | `/v1/projects/:id/assets`             | `?kind=input\|output`                                                                                |
 | GET/DELETE       | `/v1/assets/:id`                      |                                                                                                      |
 | GET              | `/v1/assets/:id/content`              | `?download=1` pour `Content-Disposition: attachment`                                                 |
@@ -34,8 +34,12 @@ La référence complète (schémas générés depuis la validation zod) est serv
 curl -X POST http://localhost:3000/v1/jobs \
   -H "Authorization: Bearer $FORGE_KEY" -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: card-123-v1' \
-  -d '{"projectId":"…","modelId":"forge/pixelate","params":{"pixelSize":8},"inputAssetIds":["…"]}'
+  -d '{"projectId":"…","modelId":"forge/pixelate","params":{"spriteSize":64},"inputAssetIds":["…"]}'
 ```
+
+Le nombre d'entrées accepté dépend du modèle (`minInputs`, `maxInputs` dans `/v1/models`) :
+`forge/music` n'en prend aucune, `inputAssetIds` peut alors être omis. Un asset produit par un job peut
+servir d'entrée au suivant.
 
 ## Erreurs
 

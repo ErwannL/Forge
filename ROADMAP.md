@@ -34,12 +34,21 @@ sur GitHub.
 - 🗓️ Construire et tester les images Docker en CI.
 - 🗓️ Test E2E navigateur (Playwright) dans la CI.
 
-## Phase 5 — Premier modèle IA réel (image → 3D) 🗓️
+## Studios algorithmiques ✅
+
+Musique, bruitages, pixel art v2, animation de sprites, textures PBR, image → 3D et voxels, avec leurs
+lecteurs web. Reste à faire : écoute critique des sons par une personne, essais d'import dans Unity,
+Godot et Phaser, détourage des photos chargées.
+
+## Phase 5 — Modèles IA sur GPU 🔶
+
+Les adaptateurs ACE-Step 1.5, Z-Image Turbo, Chatterbox et TRELLIS.2 sont écrits mais **jamais exécutés
+sur un GPU**. Suivre la liste de validation de [docs/gpu-worker.md](docs/gpu-worker.md) avant de les
+passer en `available`. Le plan initial ci-dessous reste valable pour les GPU loués.
 
 Prérequis : **autorisation explicite de dépense** et choix du fournisseur GPU.
 
-1. Image worker GPU séparée (CUDA) avec le provider TripoSR (code MIT ; licence des poids à
-   confirmer sur la fiche officielle — HuggingFace était inaccessible depuis l'environnement).
+1. Construire `workers/python/Dockerfile.gpu` et valider un modèle à la fois.
 2. Sortie GLB validée côté API (magic `glTF`, taille), aperçu web avec un viewer glTF.
 3. Coût réel par job (durée × tarif GPU) inscrit au ledger ; `SPENDING_KILL_SWITCH` testé.
 4. Démarrage/arrêt à la demande d'un worker loué (RunPod ou Vast.ai après vérification des
@@ -56,6 +65,5 @@ anti-rejeu (🗓️), URLs de téléchargement temporaires (🗓️).
 
 ## Au-delà
 
-Spritesheets et animations 2D, génération d'images (modèle à licence compatible), rigging,
-export FBX/OBJ via Blender headless isolé, workflows composables, ComfyUI si son système de
+Animation squelettique des maillages, tilesets, voix : Qwen3-TTS pour remplacer Chatterbox, export FBX via Blender headless isolé, workflows composables, ComfyUI si son système de
 graphes apporte une valeur mesurable.

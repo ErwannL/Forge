@@ -1,0 +1,1325 @@
+[
+  {
+    "id": "forge/pixelate",
+    "version": "2.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "spriteSize",
+        "type": "integer",
+        "default": 64,
+        "min": 16,
+        "max": 256
+      },
+      {
+        "name": "palette",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "forge-adventure",
+          "forge-ember",
+          "forge-forest",
+          "forge-frost",
+          "forge-candy",
+          "forge-dusk",
+          "gameboy",
+          "gameboy-pocket",
+          "nes",
+          "c64",
+          "ega",
+          "cga",
+          "zx-spectrum",
+          "one-bit"
+        ]
+      },
+      {
+        "name": "paletteColors",
+        "type": "integer",
+        "default": 16,
+        "min": 2,
+        "max": 64
+      },
+      {
+        "name": "background",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "keep",
+          "remove"
+        ]
+      },
+      {
+        "name": "outline",
+        "type": "enum",
+        "default": "selective",
+        "options": [
+          "none",
+          "selective",
+          "black"
+        ]
+      },
+      {
+        "name": "dither",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "contrast",
+        "type": "integer",
+        "default": 0,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "name": "saturation",
+        "type": "integer",
+        "default": 0,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "name": "outputScale",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 16
+      },
+      {
+        "name": "detail",
+        "type": "integer",
+        "default": 60,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "smoothing",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "hueShift",
+        "type": "integer",
+        "default": 40,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "cleanup",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "nativeGrid",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  {
+    "id": "forge/sprite-animate",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "animation",
+        "type": "enum",
+        "default": "idle",
+        "options": [
+          "idle",
+          "walk",
+          "run",
+          "jump",
+          "attack",
+          "cast",
+          "hurt",
+          "death",
+          "hover",
+          "spin",
+          "celebrate",
+          "appear",
+          "dissolve",
+          "pack"
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "integer",
+        "default": 8,
+        "min": 4,
+        "max": 24
+      },
+      {
+        "name": "fps",
+        "type": "integer",
+        "default": 10,
+        "min": 2,
+        "max": 30
+      },
+      {
+        "name": "amplitude",
+        "type": "integer",
+        "default": 100,
+        "min": 25,
+        "max": 200
+      },
+      {
+        "name": "effects",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "shadow",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "facing",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "right",
+          "left",
+          "front"
+        ]
+      },
+      {
+        "name": "rig",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "humanoid",
+          "quadruped",
+          "winged",
+          "blob",
+          "object"
+        ]
+      },
+      {
+        "name": "outputScale",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 8
+      },
+      {
+        "name": "layout",
+        "type": "enum",
+        "default": "row",
+        "options": [
+          "row",
+          "grid"
+        ]
+      },
+      {
+        "name": "padding",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 32
+      },
+      {
+        "name": "pixelPerfect",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "on",
+          "off"
+        ]
+      },
+      {
+        "name": "previewFormat",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "gif",
+          "webp"
+        ]
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "forge/texture",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 0,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "source",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "procedural",
+          "image"
+        ]
+      },
+      {
+        "name": "material",
+        "type": "enum",
+        "default": "stone-wall",
+        "options": [
+          "stone-wall",
+          "bricks",
+          "cobblestone",
+          "paving",
+          "rock",
+          "concrete",
+          "marble",
+          "ceramic-tiles",
+          "roof-tiles",
+          "wood-planks",
+          "bark",
+          "grass",
+          "dirt",
+          "gravel",
+          "sand",
+          "snow",
+          "ice",
+          "lava",
+          "fabric",
+          "leather",
+          "metal-plates",
+          "diamond-plate",
+          "rusted-metal",
+          "sci-fi-panels"
+        ]
+      },
+      {
+        "name": "resolution",
+        "type": "enum",
+        "default": "1024",
+        "options": [
+          "256",
+          "512",
+          "1024",
+          "2048"
+        ]
+      },
+      {
+        "name": "scale",
+        "type": "integer",
+        "default": 100,
+        "min": 40,
+        "max": 300
+      },
+      {
+        "name": "wear",
+        "type": "integer",
+        "default": 40,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "relief",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 250
+      },
+      {
+        "name": "stylize",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "pixelTile",
+        "type": "enum",
+        "default": "off",
+        "options": [
+          "off",
+          "16",
+          "32",
+          "64",
+          "128"
+        ]
+      },
+      {
+        "name": "pixelColors",
+        "type": "integer",
+        "default": 16,
+        "min": 4,
+        "max": 64
+      },
+      {
+        "name": "tint",
+        "type": "enum",
+        "default": "none",
+        "options": [
+          "none",
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "teal",
+          "blue",
+          "purple",
+          "pink",
+          "brown",
+          "black",
+          "white"
+        ]
+      },
+      {
+        "name": "tintStrength",
+        "type": "integer",
+        "default": 70,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "hue",
+        "type": "integer",
+        "default": 0,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "name": "saturation",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 200
+      },
+      {
+        "name": "brightness",
+        "type": "integer",
+        "default": 100,
+        "min": 40,
+        "max": 160
+      },
+      {
+        "name": "finish",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "matte",
+          "satin",
+          "glossy",
+          "metal"
+        ]
+      },
+      {
+        "name": "seamMethod",
+        "type": "enum",
+        "default": "layout",
+        "options": [
+          "layout",
+          "patches"
+        ]
+      },
+      {
+        "name": "flattenLight",
+        "type": "integer",
+        "default": 80,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "invertRelief",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "normalFormat",
+        "type": "enum",
+        "default": "opengl",
+        "options": [
+          "opengl",
+          "directx"
+        ]
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "forge/image-to-3d",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "mode",
+        "type": "enum",
+        "default": "inflate",
+        "options": [
+          "inflate",
+          "lathe",
+          "extrude",
+          "relief"
+        ]
+      },
+      {
+        "name": "quality",
+        "type": "enum",
+        "default": "medium",
+        "options": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      {
+        "name": "sizeCm",
+        "type": "integer",
+        "default": 100,
+        "min": 1,
+        "max": 10000
+      },
+      {
+        "name": "depth",
+        "type": "integer",
+        "default": 100,
+        "min": 10,
+        "max": 300
+      },
+      {
+        "name": "detail",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "surface",
+        "type": "enum",
+        "default": "satin",
+        "options": [
+          "satin",
+          "matte",
+          "glossy",
+          "metallic",
+          "gold",
+          "silver",
+          "bronze",
+          "stone",
+          "clay"
+        ]
+      },
+      {
+        "name": "back",
+        "type": "enum",
+        "default": "simplified",
+        "options": [
+          "simplified",
+          "mirror",
+          "plain"
+        ]
+      },
+      {
+        "name": "bevel",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "base",
+        "type": "enum",
+        "default": "rectangle",
+        "options": [
+          "rectangle",
+          "round",
+          "none"
+        ]
+      },
+      {
+        "name": "hollow",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "eraseOutline",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "removeBackground",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "tolerance",
+        "type": "integer",
+        "default": 24,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "smoothing",
+        "type": "integer",
+        "default": 30,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "textureSize",
+        "type": "enum",
+        "default": "1024",
+        "options": [
+          "512",
+          "1024",
+          "2048"
+        ]
+      },
+      {
+        "name": "lods",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
+  {
+    "id": "forge/voxelize",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "resolution",
+        "type": "integer",
+        "default": 32,
+        "min": 8,
+        "max": 96
+      },
+      {
+        "name": "depthMode",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "flat",
+          "rounded",
+          "body",
+          "layered"
+        ]
+      },
+      {
+        "name": "thickness",
+        "type": "integer",
+        "default": 100,
+        "min": 20,
+        "max": 200
+      },
+      {
+        "name": "paletteColors",
+        "type": "integer",
+        "default": 24,
+        "min": 2,
+        "max": 64
+      },
+      {
+        "name": "animation",
+        "type": "enum",
+        "default": "none",
+        "options": [
+          "none",
+          "idle",
+          "walk",
+          "spin"
+        ]
+      },
+      {
+        "name": "base",
+        "type": "enum",
+        "default": "none",
+        "options": [
+          "none",
+          "grass",
+          "sand",
+          "snow",
+          "stone",
+          "plinth"
+        ]
+      },
+      {
+        "name": "bevel",
+        "type": "enum",
+        "default": "none",
+        "options": [
+          "none",
+          "soft",
+          "strong"
+        ]
+      },
+      {
+        "name": "ambientOcclusion",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "nativeGrid",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "softenOutline",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "backSide",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "mirror",
+          "plain"
+        ]
+      },
+      {
+        "name": "voxelSize",
+        "type": "integer",
+        "default": 5,
+        "min": 1,
+        "max": 100
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "forge/music",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "style",
+        "type": "enum",
+        "default": "orchestral-epic",
+        "options": [
+          "orchestral-epic",
+          "adventure",
+          "fantasy-tavern",
+          "lofi",
+          "synthwave",
+          "chiptune",
+          "drum-and-bass",
+          "ambient",
+          "piano",
+          "jazz",
+          "horror",
+          "uplifting"
+        ]
+      },
+      {
+        "name": "mood",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "heroic",
+          "happy",
+          "calm",
+          "melancholic",
+          "mysterious",
+          "tense"
+        ]
+      },
+      {
+        "name": "durationSeconds",
+        "type": "integer",
+        "default": 45,
+        "min": 10,
+        "max": 180
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "intensity",
+        "type": "integer",
+        "default": 60,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "melody",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "tempo",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 200
+      },
+      {
+        "name": "key",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "C",
+          "C#",
+          "D",
+          "Eb",
+          "E",
+          "F",
+          "F#",
+          "G",
+          "Ab",
+          "A",
+          "Bb",
+          "B"
+        ]
+      },
+      {
+        "name": "scale",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "major",
+          "minor",
+          "dorian",
+          "phrygian",
+          "lydian",
+          "mixolydian",
+          "harmonic-minor"
+        ]
+      },
+      {
+        "name": "stems",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "forge/sfx",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "category",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "footstep-concrete",
+          "footstep-wood",
+          "footstep-grass",
+          "footstep-gravel",
+          "footstep-snow",
+          "footstep-metal",
+          "footstep-water",
+          "jump",
+          "land",
+          "whoosh",
+          "sword-swing",
+          "sword-clash",
+          "shield-block",
+          "punch",
+          "arrow-shot",
+          "gunshot",
+          "laser",
+          "explosion",
+          "electric-zap",
+          "magic-cast",
+          "magic-fire",
+          "magic-ice",
+          "heal",
+          "teleport",
+          "coin",
+          "pickup",
+          "power-up",
+          "level-up",
+          "ui-click",
+          "ui-hover",
+          "ui-success",
+          "ui-error",
+          "notification",
+          "door-open",
+          "door-close",
+          "glass-break",
+          "wood-break",
+          "water-splash",
+          "thunder",
+          "creature-growl",
+          "creature-roar",
+          "fire-loop",
+          "wind-loop",
+          "rain-loop",
+          "stream-loop",
+          "engine-loop",
+          "portal-loop",
+          "heartbeat-loop"
+        ]
+      },
+      {
+        "name": "prompt",
+        "type": "text",
+        "default": "explosion dans une grotte",
+        "maxLength": 200
+      },
+      {
+        "name": "variations",
+        "type": "integer",
+        "default": 4,
+        "min": 1,
+        "max": 8
+      },
+      {
+        "name": "intensity",
+        "type": "integer",
+        "default": 60,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "size",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "pitch",
+        "type": "integer",
+        "default": 0,
+        "min": -12,
+        "max": 12
+      },
+      {
+        "name": "space",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "dry",
+          "room",
+          "hall",
+          "cave",
+          "outdoor"
+        ]
+      },
+      {
+        "name": "reverb",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "durationMs",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 20000
+      },
+      {
+        "name": "loop",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "variety",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "brightness",
+        "type": "integer",
+        "default": 0,
+        "min": -12,
+        "max": 12
+      },
+      {
+        "name": "stereoWidth",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 150
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "ace-step/ace-step-1.5",
+    "version": "1.5.0",
+    "kind": "ai",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "prompt",
+        "type": "text",
+        "default": "",
+        "maxLength": 600
+      },
+      {
+        "name": "instrumental",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "lyrics",
+        "type": "text",
+        "default": "",
+        "maxLength": 4000
+      },
+      {
+        "name": "language",
+        "type": "enum",
+        "default": "fr",
+        "options": [
+          "fr",
+          "en",
+          "es",
+          "de",
+          "it",
+          "pt",
+          "nl",
+          "pl",
+          "ru",
+          "ja",
+          "ko",
+          "zh"
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "integer",
+        "default": 60,
+        "min": 10,
+        "max": 300
+      },
+      {
+        "name": "quality",
+        "type": "enum",
+        "default": "fast",
+        "options": [
+          "fast",
+          "high"
+        ]
+      },
+      {
+        "name": "bpm",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 300
+      },
+      {
+        "name": "key",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "C major",
+          "C# major",
+          "D major",
+          "Eb major",
+          "E major",
+          "F major",
+          "F# major",
+          "G major",
+          "Ab major",
+          "A major",
+          "Bb major",
+          "B major",
+          "C minor",
+          "C# minor",
+          "D minor",
+          "Eb minor",
+          "E minor",
+          "F minor",
+          "F# minor",
+          "G minor",
+          "Ab minor",
+          "A minor",
+          "Bb minor",
+          "B minor"
+        ]
+      },
+      {
+        "name": "timeSignature",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "2",
+          "3",
+          "4",
+          "6"
+        ]
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "tongyi/z-image-turbo",
+    "version": "1.0.0",
+    "kind": "ai",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "prompt",
+        "type": "text",
+        "default": "",
+        "maxLength": 1200
+      },
+      {
+        "name": "style",
+        "type": "enum",
+        "default": "sprite",
+        "options": [
+          "sprite",
+          "icon",
+          "characterSheet",
+          "concept",
+          "tile",
+          "free"
+        ]
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "default": "square",
+        "options": [
+          "square",
+          "portrait",
+          "landscape"
+        ]
+      },
+      {
+        "name": "variants",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "removeBackground",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "pixelArt",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "spriteSize",
+        "type": "integer",
+        "default": 64,
+        "min": 16,
+        "max": 256
+      },
+      {
+        "name": "paletteColors",
+        "type": "integer",
+        "default": 16,
+        "min": 2,
+        "max": 64
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "resemble/chatterbox-multilingual",
+    "version": "3.0.0",
+    "kind": "ai",
+    "minInputs": 0,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "text",
+        "type": "text",
+        "default": "",
+        "maxLength": 5000
+      },
+      {
+        "name": "language",
+        "type": "enum",
+        "default": "fr",
+        "options": [
+          "fr",
+          "en",
+          "es",
+          "de",
+          "it",
+          "pt",
+          "nl",
+          "pl",
+          "ru",
+          "ja",
+          "ko",
+          "zh",
+          "ar",
+          "da",
+          "el",
+          "fi",
+          "he",
+          "hi",
+          "ms",
+          "no",
+          "sv",
+          "sw",
+          "tr"
+        ]
+      },
+      {
+        "name": "voiceConsent",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "exaggeration",
+        "type": "integer",
+        "default": 50,
+        "min": 25,
+        "max": 200
+      },
+      {
+        "name": "cfgWeight",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "pauseMs",
+        "type": "integer",
+        "default": 350,
+        "min": 0,
+        "max": 2000
+      },
+      {
+        "name": "temperature",
+        "type": "integer",
+        "default": 80,
+        "min": 30,
+        "max": 150
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "microsoft/trellis-2",
+    "version": "2.0.0",
+    "kind": "ai",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "resolution",
+        "type": "enum",
+        "default": "1024",
+        "options": [
+          "512",
+          "1024",
+          "1536"
+        ]
+      },
+      {
+        "name": "textureSize",
+        "type": "enum",
+        "default": "2048",
+        "options": [
+          "1024",
+          "2048",
+          "4096"
+        ]
+      },
+      {
+        "name": "triangleBudget",
+        "type": "integer",
+        "default": 50000,
+        "min": 1000,
+        "max": 500000
+      },
+      {
+        "name": "removeBackground",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  }
+]
