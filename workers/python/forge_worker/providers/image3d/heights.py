@@ -154,9 +154,21 @@ def _girth(signed: Array) -> Array:
     for radius in np.linspace(0, peak, 26)[1:-1]:
         reach = ndimage.distance_transform_edt(signed < radius)
         result = np.where((signed > 0) & (reach <= radius), np.maximum(result, radius), result)
+    # Tips of a large part belong to it, but never the part across a gap: spread inside the silhouette.
+    inside = signed > 0
+    spread = round(0.036 * max(signed.shape))
+    for _ in range(spread):
+        result = np.where(inside, ndimage.grey_dilation(result, size=(3, 3)), 0.0)
+    # The change from one part to the next is gradual.
+    weight = ndimage.gaussian_filter(inside.astype(np.float64), 0.45 * spread)
+    result = np.where(
+        inside, ndimage.gaussian_filter(result, 0.45 * spread) / np.maximum(weight, 1e-6), result
+    )
     # Carried past the outline, where points are sampled between inner and outer cells.
-    nearest = ndimage.distance_transform_edt(signed < 1.5, return_distances=False, return_indices=True)
-    return np.asarray(result[tuple(nearest)] if (signed >= 1.5).any() else result)
+    if not inside.any():
+        return np.asarray(result)
+    nearest = ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True)
+    return np.asarray(result[tuple(nearest)])
 
 
 def build_volume(subject: Subject, outlines: list[Outline], *, standing: bool = False) -> Volume:

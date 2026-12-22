@@ -225,7 +225,7 @@ def solid(subject: Subject, options: Options) -> Model:
 
     def thickness(points: Array) -> Array:
         # Chimneys, spoilers and masts are not as deep as the body carrying them.
-        share = np.clip(volume.part_radius(points) / (0.45 * widest), 0, 1)
+        share = np.clip(volume.part_radius(points) / (0.36 * widest), 0, 1)
         return np.asarray(np.maximum(half * share * share * (3 - 2 * share), 1.6 * radius))
 
     def bulge(points: Array, distance: Array) -> Array:
