@@ -1,0 +1,7 @@
+# Chatterbox Multilingual V3. The V3 loader is newer than the last PyPI release (0.1.7), hence the commit.
+# It pins torch 2.6 (CUDA 12.4), transformers 5.2, diffusers 0.29 and numpy 1.x: keep it in its own image.
+# The worker itself is installed with --no-deps, so its own libraries are listed here too.
+chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@ab55923c27757c90cfcc407baa57dc25a7d25217
+numpy==1.26.4
+scipy==1.17.1
+pillow==12.3.0

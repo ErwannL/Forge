@@ -1,0 +1,106 @@
+/*
+ * Colour follows the oxide tints steel takes when it is tempered: each studio owns one tint and
+ * lends it to the whole workspace through --accent. Neutrals are those of blued steel.
+ */
+:root {
+  --bg: #0d1214;
+  --rail: #090d0f;
+  --panel: #131a1d;
+  --raised: #1b2428;
+  --field: #0d1214;
+  --raised-hover: #243035;
+  --well: #080b0d;
+  --line: #28343a;
+  --line-strong: #465760;
+  --text: #e8eef0;
+  --muted: #9babb2;
+  --success: #74cf93;
+  --danger: #ff9a8c;
+  --danger-bg: #331a18;
+  --warn: #f2c35c;
+  --warn-bg: #2c2413;
+  --on-accent: #0d1214;
+  --shadow: 0 12px 32px rgb(0 0 0 / 50%);
+
+  --tint-sprite: #f1be4d;
+  --tint-texture: #ec9159;
+  --tint-model3d: #78b8f0;
+  --tint-music: #e08fd2;
+  --tint-sfx: #55c9b4;
+  --tint-voice: #b1d06c;
+  --accent: var(--tint-sprite);
+
+  /* Names the media viewers read. */
+  --surface: var(--panel);
+  --border: var(--line);
+  --active: var(--accent);
+
+  --radius: 6px;
+  --radius-large: 10px;
+  --topbar: 56px;
+
+  --t-small: 0.8125rem;
+  --t-body: 0.9375rem;
+  --t-title: 1.1875rem;
+  --t-display: 1.875rem;
+
+  /* DIN lettering ships with Windows and macOS; other systems get their own condensed face. */
+  --font-display:
+    'DIN Alternate', Bahnschrift, 'Roboto Condensed', 'Avenir Next', 'Segoe UI', system-ui,
+    sans-serif;
+  --font-body: 'Avenir Next', 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #e6ebec;
+  --rail: #d9e0e2;
+  --panel: #f5f8f8;
+  --raised: #ffffff;
+  --field: #ffffff;
+  --raised-hover: #e9eff0;
+  --well: #d3dbde;
+  --line: #c6d0d4;
+  --line-strong: #83949c;
+  --text: #11191d;
+  --muted: #4b5b63;
+  --success: #17693a;
+  --danger: #a4261b;
+  --danger-bg: #fbe6e2;
+  --warn: #7a5200;
+  --warn-bg: #fdf1d4;
+  --on-accent: #ffffff;
+  --shadow: 0 12px 32px rgb(20 35 42 / 22%);
+
+  --tint-sprite: #8a5b00;
+  --tint-texture: #a3431a;
+  --tint-model3d: #175c9b;
+  --tint-music: #8e2f80;
+  --tint-sfx: #0b685b;
+  --tint-voice: #49650f;
+
+  color-scheme: light;
+}
+
+[data-studio] {
+  --active: var(--accent);
+}
+[data-studio='sprite'] {
+  --accent: var(--tint-sprite);
+}
+[data-studio='texture'] {
+  --accent: var(--tint-texture);
+}
+[data-studio='model3d'] {
+  --accent: var(--tint-model3d);
+}
+[data-studio='music'] {
+  --accent: var(--tint-music);
+}
+[data-studio='sfx'] {
+  --accent: var(--tint-sfx);
+}
+[data-studio='voice'] {
+  --accent: var(--tint-voice);
+}

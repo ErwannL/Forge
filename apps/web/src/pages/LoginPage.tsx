@@ -1,5 +1,8 @@
 import { type FormEvent, useState } from 'react';
 import { api } from '../api.js';
+import { Mark } from '../components/icons.js';
+import { StudioStrip } from '../components/StudioStrip.js';
+import { describeError } from '../lib/errors.js';
 
 export function LoginPage({ onAuthenticated }: { onAuthenticated: () => Promise<void> }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -17,21 +20,27 @@ export function LoginPage({ onAuthenticated }: { onAuthenticated: () => Promise<
       else await api.register(email, password);
       await onAuthenticated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur inconnue');
+      setError(describeError(err));
     } finally {
       setBusy(false);
     }
   }
 
+  const login = mode === 'login';
   return (
-    <div className="auth">
-      <form className="card" onSubmit={submit} aria-labelledby="auth-title">
-        <h1 id="auth-title">◆ Forge</h1>
-        <p className="muted">
-          {mode === 'login' ? 'Connectez-vous à votre atelier.' : 'Créez votre compte.'}
+    <main className="auth">
+      <section className="auth-pitch" aria-label="Présentation">
+        <p className="brand large">
+          <Mark />
+          <span>Forge</span>
         </p>
+        <h1>Tout ce qu’il faut à votre jeu, dans un seul atelier.</h1>
+        <StudioStrip />
+      </section>
+      <form className="auth-form" onSubmit={submit} aria-labelledby="auth-title">
+        <h2 id="auth-title">{login ? 'Connexion' : 'Créer un compte'}</h2>
         <label>
-          E-mail
+          Adresse e-mail
           <input
             type="email"
             autoComplete="email"
@@ -44,29 +53,38 @@ export function LoginPage({ onAuthenticated }: { onAuthenticated: () => Promise<
           Mot de passe
           <input
             type="password"
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            autoComplete={login ? 'current-password' : 'new-password'}
             minLength={10}
             required
+            aria-describedby={login ? undefined : 'password-rule'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        {!login && (
+          <p className="muted small" id="password-rule">
+            10 caractères au minimum.
+          </p>
+        )}
         {error && (
-          <p role="alert" className="error">
+          <p role="alert" className="error small">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy}>
-          {busy ? '…' : mode === 'login' ? 'Se connecter' : 'Créer le compte'}
+        <button type="submit" className="primary" disabled={busy}>
+          {busy ? 'Un instant…' : login ? 'Se connecter' : 'Créer le compte'}
         </button>
         <button
           type="button"
-          className="ghost"
-          onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+          className="quiet"
+          onClick={() => {
+            setMode(login ? 'register' : 'login');
+            setError(null);
+          }}
         >
-          {mode === 'login' ? 'Pas de compte ? S’inscrire' : 'Déjà inscrit ? Se connecter'}
+          {login ? 'Pas encore de compte ? S’inscrire' : 'Déjà un compte ? Se connecter'}
         </button>
       </form>
-    </div>
+    </main>
   );
 }

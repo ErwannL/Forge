@@ -46,19 +46,21 @@ export function describeJob(
 function adviceFor(code: string, message: string): string {
   switch (code) {
     case 'invalid_input':
-      return `Entrée refusée : ${message}. Essayez une autre image ou d’autres paramètres.`;
+      return `Entrée refusée : ${message.replace(/\.$/, '')}. Essayez un autre fichier source ou d’autres réglages.`;
     case 'timeout':
-      return 'Le traitement a dépassé sa durée maximale. Essayez une image plus petite.';
+      return 'Le traitement a dépassé sa durée maximale. Essayez une source plus petite ou une durée plus courte.';
     case 'lease_expired':
     case 'worker_error':
-      return 'Le worker a rencontré un problème après plusieurs tentatives. Réessayez plus tard.';
+      return `Le worker a rencontré un problème après plusieurs tentatives. Réessayez plus tard. Détail : ${message}`;
+    case 'no_output':
+      return 'Le modèle n’a produit aucun fichier. Changez de graine ou de réglages, puis relancez.';
     default:
-      return message;
+      return `${message.replace(/\.$/, '')}. Relancez avec une autre graine ou d’autres réglages.`;
   }
 }
 
 export function formatBytes(n: number): string {
   if (n < 1024) return `${n} o`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} Ko`;
-  return `${(n / 1024 / 1024).toFixed(1)} Mo`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1).replace('.', ',')} Ko`;
+  return `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} Mo`;
 }

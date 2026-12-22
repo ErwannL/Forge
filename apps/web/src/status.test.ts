@@ -37,6 +37,6 @@ describe('describeJob', () => {
 describe('formatBytes', () => {
   it('formats sizes', () => {
     expect(formatBytes(512)).toBe('512 o');
-    expect(formatBytes(2048)).toBe('2.0 Ko');
+    expect(formatBytes(2048)).toBe('2,0 Ko');
   });
 });

@@ -1,0 +1,19 @@
+# TRELLIS.2, on the versions of its setup.sh (torch 2.6, CUDA 12.4). The compiled extensions (CuMesh,
+# FlexGEMM, o-voxel) are built by Dockerfile.gpu. nvdiffrast, nvdiffrec and RMBG-2.0 are left out on
+# purpose: their licences forbid commercial use.
+# The worker itself is installed with --no-deps, so its own libraries are listed here too.
+torch==2.6.0
+torchvision==0.21.0
+xformers==0.0.29.post3
+transformers==4.57.6
+huggingface-hub==0.36.2
+safetensors==0.8.0
+easydict==1.15
+opencv-python-headless==5.1.0.95
+plyfile==1.1.5
+trimesh==5.2.6
+tqdm==4.70.2
+zstandard==0.26.0
+numpy==2.2.6
+scipy==1.17.1
+pillow==12.3.0

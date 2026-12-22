@@ -1,137 +1,144 @@
-import type { ModelDto, ModelParamDto } from '@forge/shared';
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
-import { api } from '../api.js';
-
-type Values = Record<string, number | boolean | string>;
-
-const defaults = (m: ModelDto | undefined): Values =>
-  Object.fromEntries((m?.params ?? []).map((p) => [p.name, p.default]));
+import type { AssetDto, ModelDto } from '@forge/shared';
+import { type FormEvent, useId } from 'react';
+import type { Draft } from '../lib/drafts.js';
+import { missingReason } from '../lib/inputs.js';
+import {
+  applyPreset,
+  isDefault,
+  isSeed,
+  matchesPreset,
+  resetValues,
+  type Values,
+} from '../lib/params.js';
+import { ParamField } from './fields/ParamField.js';
+import { Icon } from './icons.js';
+import { SourcePicker } from './SourcePicker.js';
 
 interface Props {
-  projectId: string;
-  models: ModelDto[];
-  inputAssetId: string | null;
-  onSubmitted: () => Promise<void>;
+  model: ModelDto;
+  draft: Draft;
+  inputIds: string[];
+  assets: ReadonlyMap<string, AssetDto>;
+  busy: boolean;
+  /** Set once the server has refused paid models: sending again would only fail again. */
+  blocked: boolean;
+  error: string | null;
+  onDraft: (patch: Partial<Draft>) => void;
+  onSubmit: () => void;
+  upload: (file: File) => Promise<AssetDto>;
 }
 
-export function GenerateForm({ projectId, models, inputAssetId, onSubmitted }: Props) {
-  const usable = useMemo(() => models.filter((m) => m.availability !== 'planned'), [models]);
-  const planned = models.filter((m) => m.availability === 'planned');
-  const [modelId, setModelId] = useState<string>('');
-  const model = usable.find((m) => m.id === modelId);
-  const [values, setValues] = useState<Values>({});
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // One key per intended submission: a network retry of the same click cannot create a second job.
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+export function GenerateForm(props: Props) {
+  const { model, draft, inputIds, busy, error, onDraft } = props;
+  const { values } = draft;
+  const formId = useId();
+  const setValues = (next: Values) => onDraft({ values: next });
+  const missing = missingReason(model, values, inputIds);
+  const changedAdvanced = model.params.filter(
+    (p) => p.advanced && !isSeed(p) && values[p.name] !== p.default,
+  ).length;
 
-  useEffect(() => {
-    if (!modelId && usable[0]) setModelId(usable[0].id);
-  }, [usable, modelId]);
-  useEffect(() => setValues(defaults(model)), [model]);
-
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    if (!model || !inputAssetId) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await api.createJob(
-        { projectId, modelId: model.id, params: values, inputAssetIds: [inputAssetId] },
-        idempotencyKey,
-      );
-      setIdempotencyKey(crypto.randomUUID());
-      await onSubmitted();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Échec de la soumission');
-    } finally {
-      setBusy(false);
-    }
+    if (!missing && !busy) props.onSubmit();
   }
 
-  return (
-    <form className="generate" onSubmit={submit}>
-      <label>
-        Modèle
-        <select value={modelId} onChange={(e) => setModelId(e.target.value)}>
-          {usable.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-              {m.availability === 'experimental' ? ' (expérimental)' : ''}
-            </option>
-          ))}
-          {planned.map((m) => (
-            <option key={m.id} value={m.id} disabled>
-              {m.name} — planifié
-            </option>
-          ))}
-        </select>
-      </label>
-      {model && <p className="muted small">{model.description}</p>}
-      {model?.params.map((p) => (
+  const fields = (advanced: boolean) =>
+    model.params
+      .filter((p) => (p.advanced ?? false) === advanced)
+      .map((p) => (
         <ParamField
           key={p.name}
           param={p}
+          id={`${formId}-${p.name}`}
           value={values[p.name] ?? p.default}
+          seedLocked={draft.seedLocked}
           onChange={(v) => setValues({ ...values, [p.name]: v })}
+          onSeedLock={(seedLocked) => onDraft({ seedLocked })}
         />
-      ))}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      <button type="submit" disabled={busy || !model || !inputAssetId}>
-        {busy ? 'Envoi…' : inputAssetId ? 'Lancer la génération' : 'Sélectionnez une image'}
-      </button>
-    </form>
-  );
-}
+      ));
+  const basic = fields(false);
+  const advanced = fields(true);
 
-function ParamField({
-  param,
-  value,
-  onChange,
-}: {
-  param: ModelParamDto;
-  value: Values[string];
-  onChange: (v: Values[string]) => void;
-}) {
-  if (param.type === 'boolean') {
-    return (
-      <label className="check" title={param.description}>
-        <input
-          type="checkbox"
-          checked={value === true}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        {param.label}
-      </label>
-    );
-  }
-  if (param.type === 'enum') {
-    return (
-      <label title={param.description}>
-        {param.label}
-        <select value={String(value)} onChange={(e) => onChange(e.target.value)}>
-          {param.options?.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-      </label>
-    );
-  }
   return (
-    <label title={param.description}>
-      {param.label} <output>{String(value)}</output>
-      <input
-        type="range"
-        min={param.min}
-        max={param.max}
-        step={1}
-        value={Number(value)}
-        onChange={(e) => onChange(Number(e.target.value))}
-      />
-    </label>
+    <form className="generate" onSubmit={submit} aria-label={`Réglages de ${model.name}`}>
+      {model.maxInputs > 0 && (
+        <SourcePicker
+          model={model}
+          assets={props.assets}
+          selected={inputIds}
+          onChange={(ids) => onDraft({ inputIds: ids })}
+          upload={props.upload}
+        />
+      )}
+      {model.presets.length > 0 && (
+        <section aria-labelledby={`${formId}-presets`}>
+          <h3 id={`${formId}-presets`}>Styles prêts à l’emploi</h3>
+          <div className="chips">
+            {model.presets.map((preset) => (
+              <button
+                key={preset.name}
+                type="button"
+                className="chip"
+                aria-pressed={matchesPreset(model, preset, values)}
+                onClick={() => setValues(applyPreset(model, preset, values))}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {model.params.length > 0 && (
+        <section aria-labelledby={`${formId}-settings`}>
+          <div className="section-head">
+            <h3 id={`${formId}-settings`}>Réglages</h3>
+            <button
+              type="button"
+              className="quiet"
+              disabled={isDefault(model, values)}
+              onClick={() => setValues(resetValues(model, values))}
+            >
+              Réinitialiser
+            </button>
+          </div>
+          {basic}
+          {advanced.length > 0 && (
+            <details className="advanced">
+              <summary>
+                Réglages avancés
+                <span className="muted small">
+                  {changedAdvanced > 0 ? `${changedAdvanced} modifié(s)` : advanced.length}
+                </span>
+              </summary>
+              {advanced}
+            </details>
+          )}
+        </section>
+      )}
+      <div className="submit-bar">
+        {error && (
+          <p role="alert" className="error small">
+            <Icon name="alert" /> {error}
+          </p>
+        )}
+        {missing && (
+          <p className="muted small" id={`${formId}-missing`}>
+            {missing}
+          </p>
+        )}
+        <button
+          type="submit"
+          className="primary"
+          disabled={busy || missing !== null || props.blocked}
+          aria-describedby={missing ? `${formId}-missing` : undefined}
+        >
+          <span>{busy ? 'Envoi…' : 'Générer'}</span>
+          <span className="cost">
+            {model.costUnits} {model.costUnits > 1 ? 'unités' : 'unité'}
+          </span>
+        </button>
+      </div>
+    </form>
   );
 }

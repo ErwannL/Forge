@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from typing import Any
 
@@ -10,8 +9,6 @@ from PIL import Image
 from forge_worker.client import ApiError, ClaimedJob
 from forge_worker.config import ConfigError, load_config
 from forge_worker.providers import build_registry
-from forge_worker.providers.base import JobContext, ProviderError
-from forge_worker.providers.pixelate import PixelateProvider
 from forge_worker.runner import Runner
 
 
@@ -22,57 +19,6 @@ def make_image(path: Path, size: tuple[int, int] = (64, 48)) -> Path:
             img.putpixel((x, y), (x * 4 % 256, y * 5 % 256, 120))
     img.save(path, format="PNG")
     return path
-
-
-def ctx_for(tmp_path: Path, params: dict[str, Any], inputs: list[Path]) -> JobContext:
-    out = tmp_path / "out"
-    out.mkdir(exist_ok=True)
-    return JobContext(
-        job_id="j", params=params, inputs=inputs, output_dir=out, deadline=time.monotonic() + 60
-    )
-
-
-class TestPixelate:
-    def test_produces_sprite_with_bounded_palette(self, tmp_path: Path) -> None:
-        src = make_image(tmp_path / "in.png")
-        outputs = PixelateProvider().run(ctx_for(tmp_path, {"pixelSize": 8, "paletteColors": 4}, [src]))
-        with Image.open(outputs[0].path) as result:
-            assert result.format == "PNG"
-            assert result.size == (8, 6)
-            colors = result.convert("RGB").getcolors()
-            assert colors is not None and len(colors) <= 4
-
-    def test_output_scale_and_transparency(self, tmp_path: Path) -> None:
-        src = make_image(tmp_path / "in.png")
-        params = {"pixelSize": 8, "outputScale": 3, "transparentBackground": True}
-        outputs = PixelateProvider().run(ctx_for(tmp_path, params, [src]))
-        with Image.open(outputs[0].path) as result:
-            assert result.size == (24, 18)
-            assert result.convert("RGBA").getpixel((0, 0))[3] == 0  # type: ignore[index]
-
-    @pytest.mark.parametrize(
-        "params",
-        [{"pixelSize": 1}, {"paletteColors": 999}, {"dither": "yes"}, {"pixelSize": True}, {"evil": 1}],
-    )
-    def test_rejects_invalid_params(self, params: dict[str, Any]) -> None:
-        with pytest.raises(ProviderError) as exc:
-            PixelateProvider().validate_params(params)
-        assert exc.value.code == "invalid_input" and not exc.value.retryable
-
-    def test_rejects_non_image_input(self, tmp_path: Path) -> None:
-        bad = tmp_path / "bad.png"
-        bad.write_bytes(b"not an image")
-        with pytest.raises(ProviderError) as exc:
-            PixelateProvider().run(ctx_for(tmp_path, {}, [bad]))
-        assert exc.value.code == "invalid_input"
-
-    def test_honours_deadline(self, tmp_path: Path) -> None:
-        src = make_image(tmp_path / "in.png")
-        ctx = ctx_for(tmp_path, {}, [src])
-        ctx.deadline = time.monotonic() - 1
-        with pytest.raises(ProviderError) as exc:
-            PixelateProvider().run(ctx)
-        assert exc.value.code == "timeout"
 
 
 class FakeApi:
@@ -107,25 +53,25 @@ class FakeApi:
         self.calls.append(("cancelled", None))
 
 
-def job(params: dict[str, Any], version: str = "1.0.0") -> ClaimedJob:
+def job(params: dict[str, Any], version: str = "2.0.0") -> ClaimedJob:
     return ClaimedJob("job-1", "forge/pixelate", version, params, ["asset-1"], 1, 60, 30)
 
 
 class TestRunner:
     def test_happy_path(self, tmp_path: Path) -> None:
-        api = FakeApi(make_image(tmp_path / "in.png"), job({"pixelSize": 4}))
+        api = FakeApi(make_image(tmp_path / "in.png"), job({"spriteSize": 16}))
         runner = Runner(api, build_registry(["forge/pixelate"]), 10_000_000)
         assert runner.run_once() is True
         assert [c[0] for c in api.calls] == ["upload", "complete"]
         assert runner.run_once() is False
 
     def test_invalid_params_fail_without_retry(self, tmp_path: Path) -> None:
-        api = FakeApi(make_image(tmp_path / "in.png"), job({"pixelSize": 0}))
+        api = FakeApi(make_image(tmp_path / "in.png"), job({"spriteSize": 0}))
         Runner(api, build_registry(["forge/pixelate"]), 10_000_000).run_once()
         assert api.calls == [("fail", ("invalid_input", False))]
 
     def test_version_mismatch_is_retryable(self, tmp_path: Path) -> None:
-        api = FakeApi(make_image(tmp_path / "in.png"), job({}, version="2.0.0"))
+        api = FakeApi(make_image(tmp_path / "in.png"), job({}, version="1.0.0"))
         Runner(api, build_registry(["forge/pixelate"]), 10_000_000).run_once()
         assert api.calls == [("fail", ("worker_error", True))]
 

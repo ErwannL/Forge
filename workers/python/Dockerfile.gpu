@@ -1,0 +1,59 @@
+# syntax=docker/dockerfile:1
+# GPU worker image (NVIDIA). One image per model, because their dependencies conflict:
+#   docker build -f Dockerfile.gpu --build-arg MODEL=z-image -t forge-gpu:z-image .
+# MODEL: ace-step | z-image | chatterbox | trellis. See docs/gpu-worker.md.
+ARG MODEL
+
+# The PyPI wheels of torch bring their own CUDA libraries: the host only needs the NVIDIA driver.
+FROM python:3.11-slim-bookworm AS wheels
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg git \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM wheels AS base-ace-step
+FROM wheels AS base-z-image
+FROM wheels AS base-chatterbox
+
+# TRELLIS.2 compiles CUDA extensions, so its base image includes the CUDA 12.4 toolkit (Python 3.11).
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel AS base-trellis
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg git \
+  && rm -rf /var/lib/apt/lists/*
+COPY requirements-gpu/trellis.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt setuptools wheel
+# No GPU is visible during a build: name the architectures (RTX 20, 30 and 40, A100, L4, H100).
+ENV CUDA_HOME=/usr/local/cuda TORCH_CUDA_ARCH_LIST="7.5;8.0;8.6;8.9;9.0"
+# o_voxel eagerly imports a GLB exporter based on nvdiffrast, which forbids commercial use. Forge has its own
+# exporter, so the `sed` below unplugs that module and nvdiffrast is never installed.
+RUN set -eu; \
+  "$CUDA_HOME/bin/nvcc" --version; \
+  fetch() { \
+    git clone --no-checkout "https://github.com/$1.git" "$3"; \
+    git -C "$3" checkout --quiet "$2"; \
+    git -C "$3" submodule update --init --recursive; \
+  }; \
+  fetch JeffreyXiang/CuMesh 12289e1062f0603f2f0d0771b02e1395d247f26f /tmp/CuMesh; \
+  fetch JeffreyXiang/FlexGEMM 6dd94a859c26ee8246888502eada3dd8ad85532e /tmp/FlexGEMM; \
+  fetch microsoft/TRELLIS.2 75fbf0183001ed9876c8dbb35de6b68552ee08bd /opt/TRELLIS.2; \
+  sed -i '/^    postprocess,$/d' /opt/TRELLIS.2/o-voxel/o_voxel/__init__.py; \
+  pip install --no-cache-dir --no-build-isolation --no-deps \
+    /tmp/CuMesh /tmp/FlexGEMM /opt/TRELLIS.2/o-voxel; \
+  rm -rf /tmp/CuMesh /tmp/FlexGEMM
+# xformers is one of the attention backends that TRELLIS.2 supports, and it installs as a plain wheel.
+ENV PYTHONPATH=/opt/TRELLIS.2 ATTN_BACKEND=xformers
+
+FROM base-${MODEL} AS worker
+ARG MODEL
+WORKDIR /app
+COPY requirements-gpu/${MODEL}.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY pyproject.toml ./
+COPY forge_worker forge_worker
+# --no-deps: the requirements file already lists the worker's libraries, at versions the model accepts.
+RUN pip install --no-cache-dir --no-deps .
+RUN useradd --create-home --uid 10001 forge && mkdir /models && chown forge:forge /models
+# Weights are not part of the image: mount a volume on /models to keep them between runs.
+ENV HF_HOME=/models HF_HUB_DISABLE_TELEMETRY=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+VOLUME /models
+USER forge
+CMD ["python", "-m", "forge_worker"]
