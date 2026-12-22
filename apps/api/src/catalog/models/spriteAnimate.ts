@@ -177,7 +177,7 @@ const spriteAnimateParams: ModelParamDto[] = [
 
 const spriteAnimate = defineModel({
   id: 'forge/sprite-animate',
-  version: '1.0.0',
+  version: '1.0.1',
   name: 'Animation de sprite',
   description:
     'Anime un sprite fixe : la silhouette est découpée (tête, bras, jambes, ailes, queue) puis déformée par un ' +

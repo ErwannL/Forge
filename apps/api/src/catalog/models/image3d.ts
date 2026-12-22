@@ -7,11 +7,18 @@ const imageTo3dParams: ModelParamDto[] = [
     type: 'enum',
     label: 'Type de volume',
     description:
-      'Gonflé pour un personnage ou un objet, tourné pour un vase ou une bouteille, extrudé pour un logo, ' +
-      'bas-relief pour une pièce ou une plaque.',
-    default: 'inflate',
-    options: ['inflate', 'lathe', 'extrude', 'relief'],
-    optionLabels: ['Gonflé', 'Tourné (révolution)', 'Extrudé', 'Bas-relief'],
+      'Automatique : construit pour une maison ou un véhicule, gonflé pour le reste. Tourné pour un vase ou une ' +
+      'bouteille, extrudé pour un logo, bas-relief pour une pièce ou une plaque.',
+    default: 'auto',
+    options: ['auto', 'inflate', 'solid', 'lathe', 'extrude', 'relief'],
+    optionLabels: [
+      'Automatique',
+      'Gonflé (personnage)',
+      'Construit (murs droits)',
+      'Tourné (révolution)',
+      'Extrudé',
+      'Bas-relief',
+    ],
   },
   {
     name: 'quality',
@@ -86,7 +93,7 @@ const imageTo3dParams: ModelParamDto[] = [
     name: 'bevel',
     type: 'integer',
     label: 'Biseau',
-    description: 'Arrondi des arêtes, pour les modes extrudé et bas-relief.',
+    description: 'Arrondi des arêtes, pour les modes construit, extrudé et bas-relief.',
     default: 50,
     min: 0,
     max: 100,
@@ -112,7 +119,7 @@ const imageTo3dParams: ModelParamDto[] = [
     type: 'boolean',
     label: 'Effacer le trait de contour',
     description:
-      'Retire le trait sombre dessiné autour du sujet, qui s’étirerait sur les côtés (modes gonflé et tourné).',
+      'Retire le trait sombre dessiné autour du sujet, qui s’étirerait sur les côtés (sauf en extrudé et bas-relief).',
     default: true,
   },
   {
@@ -166,11 +173,11 @@ const imageTo3dParams: ModelParamDto[] = [
 
 const imageTo3d = defineModel({
   id: 'forge/image-to-3d',
-  version: '1.0.0',
+  version: '1.1.0',
   name: 'Image vers 3D (algorithmique)',
   description:
-    'Transforme une image en maillage 3D fermé et texturé (GLB et OBJ) : volume gonflé, objet tourné, logo ' +
-    'extrudé ou bas-relief, avec carte de normales et matière PBR. La profondeur et le dos sont déduits par la ' +
+    'Transforme une image en maillage 3D fermé et texturé (GLB et OBJ) : personnage gonflé, bâtiment aux murs ' +
+    'droits, objet tourné, logo extrudé ou bas-relief, avec carte de normales et matière PBR. La profondeur et le dos sont déduits par la ' +
     'géométrie à partir d’une seule vue — ce n’est PAS un modèle d’IA et il ne devine pas les parties cachées.',
   kind: 'algorithmic',
   availability: 'available',
@@ -187,6 +194,7 @@ const imageTo3d = defineModel({
       name: 'Figurine d’argile',
       params: { mode: 'inflate', sizeCm: 15, detail: 80, surface: 'clay' },
     },
+    { name: 'Maison ou véhicule', params: { mode: 'solid', sizeCm: 400, detail: 60, bevel: 35 } },
     { name: 'Épée ou outil', params: { mode: 'inflate', sizeCm: 110, depth: 40, detail: 35 } },
     { name: 'Potion', params: { mode: 'lathe', sizeCm: 20, surface: 'glossy' } },
     { name: 'Vase creux', params: { mode: 'lathe', sizeCm: 40, hollow: true } },

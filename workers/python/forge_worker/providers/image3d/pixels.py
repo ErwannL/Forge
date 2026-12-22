@@ -15,8 +15,6 @@ from .subject import luminance
 Pixels = NDArray[np.uint8]
 
 _LARGEST = 128
-#: An image this small cannot be anything but a sprite.
-_SPRITE = 80
 _COLOURS = 40
 #: Long side aimed at after smoothing.
 _TARGET = 720
@@ -31,8 +29,6 @@ def smooth_pixel_art(image: Image.Image, *, cut_out: bool, tolerance: int, peel:
     """
     pixels = np.asarray(image.convert("RGBA"), dtype=np.uint8)
     found = detect_pixel_size(pixels)
-    if found is None and max(image.size) <= _SPRITE:
-        found = 1.0, 0, 0
     if found is None:
         return None
     native = sample_native(pixels, *found)

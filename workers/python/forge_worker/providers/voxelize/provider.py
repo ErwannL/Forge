@@ -47,7 +47,7 @@ _BEVELS = {"none": 0.0, "soft": 0.07, "strong": 0.14}
 
 class VoxelizeProvider(Provider):
     model_id = "forge/voxelize"
-    version = "1.0.0"
+    version = "1.1.0"
     kind = "algorithmic"
     min_inputs = 1
     max_inputs = 1

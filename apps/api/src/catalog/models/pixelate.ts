@@ -167,7 +167,7 @@ const pixelateParams: ModelParamDto[] = [
 
 const pixelate = defineModel({
   id: 'forge/pixelate',
-  version: '2.0.0',
+  version: '2.0.1',
   name: 'Pixel art (algorithmique)',
   description:
     'Transforme une photo, une illustration ou un rendu en sprite pixel art : détourage, réduction qui préserve ' +

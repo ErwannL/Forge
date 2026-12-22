@@ -17,7 +17,7 @@ from .render import Canvas, Renderer
 
 class SpriteAnimateProvider(Provider):
     model_id = "forge/sprite-animate"
-    version = "1.0.0"
+    version = "1.0.1"
     kind = "algorithmic"
     min_inputs = 1
     max_inputs = 1

@@ -130,7 +130,7 @@ const voxelizeParams: ModelParamDto[] = [
 
 const voxelize = defineModel({
   id: 'forge/voxelize',
-  version: '1.0.0',
+  version: '1.1.0',
   name: 'Voxel art 3D (algorithmique)',
   description:
     'Transforme un sprite ou une image en modèle voxel 3D prêt pour un moteur de jeu : GLB optimisé, ' +

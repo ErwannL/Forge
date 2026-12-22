@@ -50,8 +50,10 @@ def detect_pixel_size(rgba: NDArray[np.uint8]) -> tuple[float, int, int] | None:
     if min(height, width) < 2:
         return None
     profiles = [np.clip(p - 1.5 * np.median(p) - 0.02 * p.max(initial=0), 0, None) for p in profiles]
+    colors = len(np.unique(rgba[rgba[..., 3] > 0], axis=0))
+    tiny = max(width, height) <= 80 or (max(width, height) <= 128 and colors <= 72)
     if min(p.sum() for p in profiles) <= 0:
-        return None
+        return (1.0, 0, 0) if tiny else None
     limit = min(64.0, min(width, height) / 8)
     periods = {float(p) for p in range(2, int(limit) + 1)}
     # Below 3 pixels, the tolerance around fractional lattice lines covers nearly every pixel.
@@ -65,10 +67,7 @@ def detect_pixel_size(rgba: NDArray[np.uint8]) -> tuple[float, int, int] | None:
             offsets.append(offset)
         if len(offsets) == 2:
             return period, offsets[0], offsets[1]
-    colors = len(np.unique(rgba[rgba[..., 3] > 0], axis=0))
-    if max(width, height) <= 128 and colors <= 72:
-        return 1.0, 0, 0
-    return None
+    return (1.0, 0, 0) if tiny else None
 
 
 def _lattice_score(profile: NDArray[np.float32], period: float) -> tuple[float, int]:

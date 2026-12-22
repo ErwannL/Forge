@@ -6,6 +6,7 @@ import { musicModels } from './models/music.js';
 import { pixelateModels } from './models/pixelate.js';
 import { sfxModels } from './models/sfx.js';
 import { spriteAnimateModels } from './models/spriteAnimate.js';
+import { spriteDirectionsModels } from './models/spriteDirections.js';
 import { textureModels } from './models/texture.js';
 import { voxelizeModels } from './models/voxelize.js';
 
@@ -17,6 +18,7 @@ import { voxelizeModels } from './models/voxelize.js';
 export const CATALOG: readonly CatalogModel[] = [
   ...pixelateModels,
   ...spriteAnimateModels,
+  ...spriteDirectionsModels,
   ...textureModels,
   ...image3dModels,
   ...voxelizeModels,
