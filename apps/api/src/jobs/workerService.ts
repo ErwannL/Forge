@@ -1,6 +1,6 @@
 import type { JobErrorCode, JobStage } from '@forge/shared';
 import type pg from 'pg';
-import { storeImageAsset } from '../assets/assetService.js';
+import { storeAsset } from '../assets/assetService.js';
 import type { Config } from '../config.js';
 import type { Db } from '../db/pool.js';
 import { withTransaction } from '../db/pool.js';
@@ -97,7 +97,7 @@ export class WorkerService {
   ): Promise<AssetRow> {
     return withTransaction(this.db, async (c) => {
       const job = await this.lockOwned(c, jobId, workerId);
-      return storeImageAsset(c, this.storage, this.config, {
+      return storeAsset(c, this.storage, this.config, {
         projectId: job.project_id,
         ownerId: job.owner_id,
         kind: 'output',

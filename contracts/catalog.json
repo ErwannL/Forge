@@ -1,0 +1,42 @@
+[
+  {
+    "id": "forge/pixelate",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "pixelSize",
+        "type": "integer",
+        "default": 8,
+        "min": 2,
+        "max": 64
+      },
+      {
+        "name": "paletteColors",
+        "type": "integer",
+        "default": 16,
+        "min": 2,
+        "max": 256
+      },
+      {
+        "name": "outputScale",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 8
+      },
+      {
+        "name": "dither",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "name": "transparentBackground",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  }
+]

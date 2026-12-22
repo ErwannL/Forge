@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type { Config } from '../config.js';
 import type { Db, DbClient } from '../db/pool.js';
-import { extensionFor, inspectImage, InvalidFileError, safeFilename } from '../files/inspect.js';
+import { extensionFor, inspectFile, InvalidFileError, safeFilename } from '../files/inspect.js';
 import { AppError, notFound } from '../lib/errors.js';
 import type { AssetRow } from '../lib/mappers.js';
 import type { Storage } from '../storage/storage.js';
@@ -19,22 +19,23 @@ export interface NewAsset {
 }
 
 /**
- * Validates and stores an image, then records its metadata. The MIME type, size and checksum
+ * Validates and stores a file, then records its metadata. The MIME type, size and checksum
  * are computed server-side; the client-declared type and name are never trusted.
  */
-export async function storeImageAsset(
+export async function storeAsset(
   db: DbClient,
   storage: Storage,
   config: Config,
   a: NewAsset,
 ): Promise<AssetRow> {
   if (a.data.length === 0) throw new AppError(400, 'empty_file', 'File is empty');
-  if (a.data.length > config.UPLOAD_MAX_BYTES) {
-    throw new AppError(413, 'file_too_large', `File exceeds ${config.UPLOAD_MAX_BYTES} bytes`);
+  const maxBytes = a.kind === 'output' ? config.OUTPUT_MAX_BYTES : config.UPLOAD_MAX_BYTES;
+  if (a.data.length > maxBytes) {
+    throw new AppError(413, 'file_too_large', `File exceeds ${maxBytes} bytes`);
   }
   let info;
   try {
-    info = inspectImage(a.data, config.UPLOAD_MAX_PIXELS);
+    info = inspectFile(a.data, config.UPLOAD_MAX_PIXELS, a.kind);
   } catch (err) {
     if (err instanceof InvalidFileError) throw new AppError(415, 'unsupported_file', err.message);
     throw err;
@@ -46,8 +47,8 @@ export async function storeImageAsset(
   try {
     const { rows } = await db.query<AssetRow>(
       `INSERT INTO assets (id, project_id, owner_id, kind, storage_key, filename, mime_type, size_bytes,
-         sha256, width, height, source_job_id, parent_asset_id, external_ref)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+         sha256, width, height, source_job_id, parent_asset_id, external_ref, metadata)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
       [
         id,
         a.projectId,
@@ -63,6 +64,7 @@ export async function storeImageAsset(
         a.sourceJobId ?? null,
         a.parentAssetId ?? null,
         a.externalRef ?? null,
+        info.durationMs === null ? {} : { durationMs: info.durationMs },
       ],
     );
     return rows[0] as AssetRow;

@@ -90,8 +90,13 @@ export async function createJob(
     if (project.rowCount === 0) throw notFound('Project');
 
     const unique = [...new Set(input.inputAssetIds)];
-    if (unique.length !== 1)
-      throw badRequest('invalid_inputs', 'Exactly one input image is required');
+    if (unique.length < model.minInputs || unique.length > model.maxInputs) {
+      const expected =
+        model.minInputs === model.maxInputs
+          ? `exactly ${model.minInputs}`
+          : `between ${model.minInputs} and ${model.maxInputs}`;
+      throw badRequest('invalid_inputs', `Model expects ${expected} input asset(s)`);
+    }
     const assets = await c.query<{ id: string; mime_type: string }>(
       `SELECT id, mime_type FROM assets WHERE id = ANY($1) AND project_id = $2 AND owner_id = $3 AND deleted_at IS NULL`,
       [unique, input.projectId, input.ownerId],

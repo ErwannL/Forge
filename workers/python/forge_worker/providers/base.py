@@ -7,7 +7,9 @@ import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
+
+from .params import Param, ParamError, validate
 
 Stage = Literal["preparing", "processing", "uploading", "finalizing"]
 ErrorCode = Literal["invalid_input", "model_error", "timeout", "worker_error", "no_output"]
@@ -60,10 +62,25 @@ class Provider(ABC):
     model_id: str
     version: str
     kind: Literal["algorithmic", "ai"]
+    #: Must mirror the catalog entry; checked against contracts/catalog.json by the tests.
+    params: ClassVar[tuple[Param, ...]] = ()
+    min_inputs: ClassVar[int] = 0
+    max_inputs: ClassVar[int] = 0
 
-    @abstractmethod
     def validate_params(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Re-validates parameters (defense in depth; the API validated them first)."""
+        """Re-validates parameters and fills defaults (defense in depth; the API did it first)."""
+        try:
+            return validate(self.params, params)
+        except ParamError as exc:
+            raise ProviderError("invalid_input", str(exc), retryable=False) from exc
+
+    def check_inputs(self, ctx: JobContext) -> None:
+        if not self.min_inputs <= len(ctx.inputs) <= self.max_inputs:
+            raise ProviderError(
+                "invalid_input",
+                f"Expected between {self.min_inputs} and {self.max_inputs} inputs",
+                retryable=False,
+            )
 
     @abstractmethod
     def run(self, ctx: JobContext) -> list[ProviderOutput]:

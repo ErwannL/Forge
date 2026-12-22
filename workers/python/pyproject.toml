@@ -3,10 +3,10 @@ name = "forge-worker"
 version = "0.1.0"
 description = "Forge job worker: claims jobs over the internal HTTP protocol and runs model providers."
 requires-python = ">=3.11"
-dependencies = ["pillow>=10.3,<13"]
+dependencies = ["pillow>=10.3,<13", "numpy>=2,<3", "scipy>=1.14,<2"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "scipy-stubs>=1.14"]
 
 [project.scripts]
 forge-worker = "forge_worker.__main__:main"
