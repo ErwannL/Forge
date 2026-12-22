@@ -217,6 +217,10 @@ def portal_loop(s: Synth) -> Arr:
     moving: Control = s.f(420) * 2 ** (2.4 * slow_random(s.rng, n, 0.8))
     swirl = sweep_band(white(s.rng, n, 1.0), moving, 0.5, True)
     out += s.lerp(0.10, 0.24) * unit(swirl)
+    # A breath of air on top, drifting on its own, keeps the drone from sounding muffled.
+    glimmer: Control = s.f(4200) * 2 ** (1.4 * (slow_random(s.rng, n, 0.6) - 0.5))
+    shimmer = unit(sweep_band(white(s.rng, n, 1.0), glimmer, 1.1, True))
+    out += s.lerp(0.05, 0.1) * shimmer * (0.4 + 0.6 * slow_random(s.rng, n, 2.5))
     turn = 2 * np.pi * locked(s.lerp(0.35, 0.9)) * t
     out *= 1 + 0.32 * np.stack([np.sin(turn), -np.sin(turn)])
     bells = _poisson(s, s.lerp(2.5, 7))

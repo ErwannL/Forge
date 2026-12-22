@@ -53,7 +53,7 @@ class FakeApi:
         self.calls.append(("cancelled", None))
 
 
-def job(params: dict[str, Any], version: str = "2.0.0") -> ClaimedJob:
+def job(params: dict[str, Any], version: str = "2.0.1") -> ClaimedJob:
     return ClaimedJob("job-1", "forge/pixelate", version, params, ["asset-1"], 1, 60, 30)
 
 

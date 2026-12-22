@@ -12,15 +12,17 @@ catalogue (`apps/api/src/catalog/models/`).
 `forge/music` utilise FluidSynth (LGPL-2.1, lancé comme programme externe) et la SoundFont MuseScore
 General (MIT, échantillons en partie CC0 ou domaine public).
 
-| Id                     | Rôle                 |
-| ---------------------- | -------------------- |
-| `forge/pixelate`       | Image → pixel art    |
-| `forge/sprite-animate` | Animation de sprites |
-| `forge/texture`        | Textures             |
-| `forge/image-to-3d`    | Image → 3D           |
-| `forge/voxelize`       | Image → voxels       |
-| `forge/music`          | Musique              |
-| `forge/sfx`            | Effets sonores       |
+| Id                        | Rôle                        |
+| ------------------------- | --------------------------- |
+| `forge/pixelate`          | Image → pixel art           |
+| `forge/sprite-animate`    | Animation de sprites        |
+| `forge/sprite-directions` | Sprite en 4 ou 8 directions |
+| `forge/tileset`           | Tilesets raccordables       |
+| `forge/texture`           | Textures                    |
+| `forge/image-to-3d`       | Image → 3D                  |
+| `forge/voxelize`          | Image → voxels              |
+| `forge/music`             | Musique                     |
+| `forge/sfx`               | Effets sonores              |
 
 ## Modèles d'IA intégrés (expérimentaux)
 

@@ -24,6 +24,8 @@ Mask = NDArray[np.bool_]
 _WORK_SIDE = 900
 #: OKLab distance matched by one unit of `tolerance` (24 -> 0.072, a clearly visible difference).
 _TOLERANCE_UNIT = 0.003
+#: Share of the area the largest piece must hold for a subject to count as one piece.
+_ONE_PIECE = 0.998
 #: Share of the border that must follow the background model for it to count as a plain backdrop.
 _PLAIN_SHARE = 0.72
 _PLAIN_LIMIT = 0.075
@@ -107,7 +109,11 @@ def remove_background(image: Image.Image, *, tolerance: int = 24) -> Image.Image
         work = work.resize(size, Image.Resampling.BOX)
     rgb = np.asarray(work, dtype=np.uint8)
 
-    subject = _segment(srgb_to_oklab(rgb), max(0, tolerance) * _TOLERANCE_UNIT)
+    lab = srgb_to_oklab(rgb)
+    subject = _segment(lab, max(0, tolerance) * _TOLERANCE_UNIT)
+    if _is_scenery(lab, subject):
+        return rgba
+    subject = _joined(lab, subject, tolerance)
     coverage = float(subject.mean())
     if not 0.002 < coverage < 0.995:
         return rgba
@@ -167,6 +173,38 @@ def _segment(lab: Floats, tolerance: float) -> Mask:
     subject = subject[radius:-radius, radius:-radius]
     subject = _drop_specks(subject)
     return subject & ~_open_holes(subject, distance, limit, (distance < limit) | shaded)
+
+
+def _joined(lab: Floats, subject: Mask, tolerance: int) -> Mask:
+    """A subject in several pieces often has a part resembling the backdrop (the pale stem of a mushroom):
+    be stricter when that joins the pieces."""
+    if _largest_share(subject) >= _ONE_PIECE:
+        return subject
+    for stricter in (14, 8, 4):
+        if stricter >= tolerance:
+            continue
+        other = _segment(lab, stricter * _TOLERANCE_UNIT)
+        if _largest_share(other) >= _ONE_PIECE and other.mean() < min(0.9, 4 * subject.mean()):
+            return other
+    return subject
+
+
+def _largest_share(subject: Mask) -> float:
+    """Part of the area held by the biggest connected piece (1 for an empty mask)."""
+    labels, count = ndimage.label(subject)
+    if count == 0:
+        return 1.0
+    return float(np.bincount(labels.ravel())[1:].max()) / float(subject.sum())
+
+
+def _is_scenery(lab: Floats, subject: Mask) -> bool:
+    """Landscapes have a sky but no subject: what is left is scattered over the whole width."""
+    columns = np.flatnonzero(subject.any(axis=0))
+    if len(columns) == 0 or np.ptp(columns) < 0.85 * subject.shape[1] or _largest_share(subject) > 0.75:
+        return False
+    model, _, residual = _border_model(_smooth(lab))
+    # Several sprites on one plain colour are not a landscape.
+    return _flatness(residual) > 0.6 or float(np.ptp(model[..., 0])) > 0.12
 
 
 def _flatness(residual: NDArray[Any]) -> float:

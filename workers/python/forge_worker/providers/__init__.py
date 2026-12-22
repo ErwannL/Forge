@@ -10,7 +10,9 @@ from .base import Provider
 PROVIDERS: dict[str, str] = {
     "forge/pixelate": "pixelate:PixelateProvider",
     "forge/sprite-animate": "sprite_animate:SpriteAnimateProvider",
+    "forge/sprite-directions": "sprite_directions:SpriteDirectionsProvider",
     "forge/texture": "texture:TextureProvider",
+    "forge/tileset": "tileset:TilesetProvider",
     "forge/image-to-3d": "image3d:ImageTo3DProvider",
     "forge/voxelize": "voxelize:VoxelizeProvider",
     "forge/music": "music:MusicProvider",

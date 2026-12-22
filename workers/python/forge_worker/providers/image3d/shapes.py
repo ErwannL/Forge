@@ -37,6 +37,8 @@ class Options:
     budgets: tuple[int, ...]
     #: Raised when a silhouette is too intricate to be meshed as it is.
     simplify: int = 0
+    #: The artwork was pixel art before being smoothed.
+    from_pixels: bool = False
 
 
 @dataclass
@@ -75,10 +77,18 @@ def _two_sided(
             np.concatenate([front_uv, back_uv]),
         )
     walls, wall_uv = side_walls(mesh, layout, bottom=np.arange(rim) + count)
+    # Walls that shrink to nothing where the sheets meet would leave folded triangles: weld them.
+    weld = np.arange(2 * count)
+    meeting = np.flatnonzero(front_z[:rim] - back_z[:rim] < 1e-9)
+    weld[meeting + count] = meeting
+    walls = weld[walls]
+    upright = (walls != np.roll(walls, 1, axis=1)).all(axis=1)
+    used = np.unique(weld)
+    faces = np.vstack([mesh.triangles, weld[flipped + count], walls[upright]])
     return Surface(
-        np.vstack([front, back]),
-        np.vstack([mesh.triangles, flipped + count, walls]),
-        np.concatenate([front_uv, back_uv, wall_uv]),
+        np.vstack([front, back])[used],
+        np.searchsorted(used, faces),
+        np.concatenate([front_uv, back_uv, wall_uv[upright]]),
     )
 
 
@@ -166,12 +176,111 @@ def _grid_points(volume: Volume) -> tuple[Array, Array]:
     return points, np.maximum(volume.signed.reshape(-1), 0)
 
 
+def blockiness(outlines: list[Outline], extent: float) -> float:
+    """Share of the main outline made of upright or level straight sides that have a counterpart."""
+    points = np.vstack([p[:-1] for p in outlines[0].pieces])
+    loop = resample_uniform(points, extent / 120)
+    count, start = len(loop), 0
+    low, high = loop.min(axis=0), loop.max(axis=0)
+    centre, half = (low + high) / 2, (high - low) / 2
+    tolerance = 0.006 * extent
+    # Straight length facing right, down, left and up.
+    facing = np.zeros(4)
+    while start < count:
+        length = 8
+        while length < count and _sag(loop, start, length) < tolerance:
+            length += 2
+        length -= 2
+        # An arc as wide as the subject leaves its chord after 0.16 of the extent.
+        if length < 0.17 * 120:
+            start += 1
+            continue
+        side = loop[(start + length) % count] - loop[start]
+        quarter = np.arctan2(side[1], side[0]) / (np.pi / 2)
+        middle = np.abs(loop[start] + side / 2 - centre) / half
+        # A trunk or a bottleneck also has parallel sides, but close to the axis.
+        if abs(quarter - round(quarter)) < 0.09 and middle[1 - round(quarter) % 2] > 0.4:
+            facing[round(quarter) % 4] += length
+        start += length
+    return float(2 * max(min(facing[0], facing[2]), min(facing[1], facing[3])) / count)
+
+
+def _sag(loop: Array, start: int, length: int) -> float:
+    """Largest distance between a stretch of the loop and its chord."""
+    run = loop[np.arange(start, start + length + 1) % len(loop)] - loop[start % len(loop)]
+    chord = run[-1] / max(float(np.hypot(*run[-1])), 1e-9)
+    return float(np.abs(run[:, 0] * chord[1] - run[:, 1] * chord[0]).max())
+
+
+def solid(subject: Subject, options: Options) -> Model:
+    """A built object: walls straight from front to back, rounded edges, thinner secondary parts."""
+    outlines = find_outlines(
+        subject, smoothing=options.smoothing // 2, corner_degrees=36, simplify=options.simplify
+    )
+    volume = build_volume(subject, outlines)
+    widest = float(volume.girth.max())
+    half = 0.85 * widest * options.depth
+    radius = min(0.35 * half, 0.13 * widest) * (0.3 + 1.4 * options.bevel)
+    layout = plan_layout(options.texture_size, subject.size[0] / subject.size[1])
+
+    def thickness(points: Array) -> Array:
+        # Chimneys, spoilers and masts are not as deep as the body carrying them.
+        share = np.clip(volume.part_radius(points) / (0.36 * widest), 0, 1)
+        return np.asarray(np.maximum(half * share * share * (3 - 2 * share), 1.6 * radius))
+
+    def bulge(points: Array, distance: Array) -> Array:
+        regions = volume.sculpted_height(points, distance, 1.0) / volume.peak
+        fade = np.clip((distance - radius) / (0.03 * max(subject.size)), 0, 1)
+        return np.asarray(0.09 * widest * options.detail * regions * fade)
+
+    surfaces, first = [], None
+    for budget in options.budgets:
+        segments = 5 if budget >= 20_000 else 3 if budget >= 5_000 else 2
+        mesh = mesh_region(
+            outlines,
+            int(budget * 0.45),
+            tolerance=0.15,
+            rings=_fillet_rings(radius, segments),
+            layers=lambda s: [(ridge_points(volume, s), 0.6 * s)],
+        )
+        first = first or mesh
+        body = thickness(mesh.points) + _fillet(mesh.distance, radius)
+        surfaces.append(
+            _two_sided(mesh, body + bulge(mesh.points, mesh.distance), -body, subject.size, layout)
+        )
+    assert first is not None
+    points, distance = _grid_points(volume)
+    raised = (thickness(points) + bulge(points, distance)).reshape(volume.signed.shape)
+    material = bake(
+        layout,
+        Chart(subject.rgb, _occlusion(volume, raised, subject.size)),
+        Chart(np.ascontiguousarray(back_view(subject, options.back)[:, ::-1])),
+        _strip_colours(first, subject),
+        options.finish,
+        detail=options.detail * subject.sharpness,
+        crisp=subject.pixel_art,
+    )
+    return Model(surfaces, material, 38.0)
+
+
+def natural(subject: Subject, options: Options) -> Model:
+    """Picks straight walls for built objects and an inflated volume for everything else."""
+    outlines = find_outlines(subject, smoothing=options.smoothing // 2, corner_degrees=36)
+    extent = max(subject.size)
+    wide = float(ndimage.distance_transform_edt(subject.field > 0.5).max()) > 0.13 * extent
+    # Every shape drawn on a pixel grid has some level and upright sides.
+    least = 0.3 if options.from_pixels else 0.2
+    return (solid if wide and blockiness(outlines, extent) > least else inflate)(subject, options)
+
+
 def inflate(subject: Subject, options: Options) -> Model:
     outlines = find_outlines(
         subject, smoothing=options.smoothing, corner_degrees=48, simplify=options.simplify
     )
-    volume = build_volume(subject, outlines)
-    surfaces = []
+    volume = build_volume(subject, outlines, standing=True)
+    # A little flatter than a true solid of revolution, which looks bloated.
+    depth = 0.85 * options.depth
+    surfaces, first = [], None
     layout = plan_layout(options.texture_size, subject.size[0] / subject.size[1])
     for budget in options.budgets:
         mesh = mesh_region(
@@ -181,19 +290,24 @@ def inflate(subject: Subject, options: Options) -> Model:
             rings=None,
             layers=lambda s: [(ridge_points(volume, s), 0.6 * s)],
         )
-        front = volume.sculpted_height(mesh.points, mesh.distance, options.detail)
-        back = volume.round_height(mesh.points, mesh.distance) * 0.86
-        front[: mesh.outline_count] = back[: mesh.outline_count] = 0
-        surfaces.append(_two_sided(mesh, front * options.depth, -back * options.depth, subject.size, layout))
+        first = first or mesh
+        distance = volume.clearance(mesh.points)
+        front = volume.sculpted_height(mesh.points, distance, options.detail)
+        back = volume.round_height(mesh.points, distance) * 0.86
+        rim = np.arange(len(distance)) < mesh.outline_count
+        # Either closed on the outline, or cut by the ground and closed by a sole.
+        front[rim & (distance < 0.5)] = back[rim & (distance < 0.5)] = 0
+        surfaces.append(_two_sided(mesh, front * depth, -back * depth, subject.size, layout))
+    assert first is not None
     points, distance = _grid_points(volume)
     sculpted = volume.sculpted_height(points, distance, options.detail).reshape(volume.signed.shape)
-    chart = Chart(subject.rgb, _occlusion(volume, sculpted * options.depth, subject.size))
+    chart = Chart(subject.rgb, _occlusion(volume, sculpted * depth, subject.size))
     behind = Chart(np.ascontiguousarray(back_view(subject, options.back)[:, ::-1]))
     material = bake(
         layout,
         chart,
         behind,
-        None,
+        _strip_colours(first, subject),
         options.finish,
         detail=options.detail * subject.sharpness,
         crisp=subject.pixel_art,

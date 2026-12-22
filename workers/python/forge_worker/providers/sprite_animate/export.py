@@ -41,7 +41,7 @@ def enlarge(frame: U8, scale: int, pixel: bool) -> U8:
 def grid_shape(clips: list[Clip], width: int, height: int, layout: str) -> tuple[int, int]:
     """(columns, rows). A pack gets one row per animation; too long a row wraps into a grid."""
     count = sum(len(c.frames) for c in clips)
-    if len(clips) > 1 and len(clips[0].frames) * width <= MAX_SHEET_SIDE:
+    if len(clips) > 1 and count > len(clips) and len(clips[0].frames) * width <= MAX_SHEET_SIDE:
         return len(clips[0].frames), len(clips)
     if layout == "row" and count * width <= MAX_SHEET_SIDE:
         return count, 1
@@ -101,7 +101,7 @@ def write_sheet(
         tags.append(tag)
     sheet.save(path, format="PNG", optimize=sheet.width * sheet.height < 4_000_000)
     meta = {
-        "app": "Forge sprite-animate",
+        "app": "Forge",
         "version": "1.0",
         "image": path.name,
         "format": "RGBA8888",

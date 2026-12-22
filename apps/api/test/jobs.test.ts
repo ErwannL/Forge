@@ -93,7 +93,7 @@ describe('job submission', () => {
     const res = await submit();
     expect(res.statusCode).toBe(202);
     const job = res.json();
-    expect(job).toMatchObject({ status: 'queued', modelVersion: '2.0.0', attempts: 0 });
+    expect(job).toMatchObject({ status: 'queued', modelVersion: '2.0.1', attempts: 0 });
     const defaults = findModel('forge/pixelate')?.paramsSchema.parse({});
     expect(job.params).toEqual({ ...defaults, spriteSize: 32 });
     expect((await usage()).unitsUsed).toBe(1);

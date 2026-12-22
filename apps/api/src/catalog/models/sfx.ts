@@ -191,7 +191,7 @@ const sfxParams: ModelParamDto[] = [
 
 const sfx = defineModel({
   id: 'forge/sfx',
-  version: '1.0.0',
+  version: '1.0.1',
   name: 'Bruitages (procédural)',
   description:
     'Fabrique des bruitages de jeu par synthèse : modélisation physique, synthèse modale et granulaire, ' +

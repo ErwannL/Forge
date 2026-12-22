@@ -1,7 +1,7 @@
 [
   {
     "id": "forge/pixelate",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "kind": "algorithmic",
     "minInputs": 1,
     "maxInputs": 1,
@@ -125,7 +125,7 @@
   },
   {
     "id": "forge/sprite-animate",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "algorithmic",
     "minInputs": 1,
     "maxInputs": 1,
@@ -248,6 +248,230 @@
           "gif",
           "webp"
         ]
+      },
+      {
+        "name": "seed",
+        "type": "integer",
+        "default": 1,
+        "min": 0,
+        "max": 2147483647
+      }
+    ]
+  },
+  {
+    "id": "forge/sprite-directions",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 1,
+    "maxInputs": 1,
+    "params": [
+      {
+        "name": "directions",
+        "type": "enum",
+        "default": "8",
+        "options": [
+          "4",
+          "8"
+        ]
+      },
+      {
+        "name": "animation",
+        "type": "enum",
+        "default": "walk",
+        "options": [
+          "none",
+          "idle",
+          "walk"
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "integer",
+        "default": 6,
+        "min": 2,
+        "max": 16
+      },
+      {
+        "name": "fps",
+        "type": "integer",
+        "default": 8,
+        "min": 2,
+        "max": 30
+      },
+      {
+        "name": "view",
+        "type": "enum",
+        "default": "side",
+        "options": [
+          "side",
+          "top-down",
+          "isometric"
+        ]
+      },
+      {
+        "name": "resolution",
+        "type": "integer",
+        "default": 40,
+        "min": 16,
+        "max": 96
+      },
+      {
+        "name": "paletteColors",
+        "type": "integer",
+        "default": 20,
+        "min": 2,
+        "max": 64
+      },
+      {
+        "name": "thickness",
+        "type": "integer",
+        "default": 100,
+        "min": 40,
+        "max": 200
+      },
+      {
+        "name": "shading",
+        "type": "integer",
+        "default": 60,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "outline",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "on",
+          "off"
+        ]
+      },
+      {
+        "name": "facing",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "front",
+          "right",
+          "left"
+        ]
+      },
+      {
+        "name": "nativeGrid",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "outputScale",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 8
+      }
+    ]
+  },
+  {
+    "id": "forge/tileset",
+    "version": "1.0.0",
+    "kind": "algorithmic",
+    "minInputs": 0,
+    "maxInputs": 0,
+    "params": [
+      {
+        "name": "upper",
+        "type": "enum",
+        "default": "grass",
+        "options": [
+          "grass",
+          "forest",
+          "autumn",
+          "dirt",
+          "sand",
+          "snow",
+          "ice",
+          "rock",
+          "cobblestone",
+          "dungeon",
+          "water",
+          "deep-water",
+          "swamp",
+          "lava",
+          "void"
+        ]
+      },
+      {
+        "name": "lower",
+        "type": "enum",
+        "default": "water",
+        "options": [
+          "grass",
+          "forest",
+          "autumn",
+          "dirt",
+          "sand",
+          "snow",
+          "ice",
+          "rock",
+          "cobblestone",
+          "dungeon",
+          "water",
+          "deep-water",
+          "swamp",
+          "lava",
+          "void"
+        ]
+      },
+      {
+        "name": "tileSize",
+        "type": "enum",
+        "default": "16",
+        "options": [
+          "16",
+          "32",
+          "48",
+          "64"
+        ]
+      },
+      {
+        "name": "cliff",
+        "type": "integer",
+        "default": 0,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "ragged",
+        "type": "integer",
+        "default": 50,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "decoration",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 250
+      },
+      {
+        "name": "outline",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "name": "hue",
+        "type": "integer",
+        "default": 0,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "name": "saturation",
+        "type": "integer",
+        "default": 100,
+        "min": 0,
+        "max": 200
       },
       {
         "name": "seed",
@@ -464,7 +688,7 @@
   },
   {
     "id": "forge/image-to-3d",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "algorithmic",
     "minInputs": 1,
     "maxInputs": 1,
@@ -472,9 +696,11 @@
       {
         "name": "mode",
         "type": "enum",
-        "default": "inflate",
+        "default": "auto",
         "options": [
+          "auto",
           "inflate",
+          "solid",
           "lathe",
           "extrude",
           "relief"
@@ -602,7 +828,7 @@
   },
   {
     "id": "forge/voxelize",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "algorithmic",
     "minInputs": 1,
     "maxInputs": 1,
@@ -717,7 +943,7 @@
   },
   {
     "id": "forge/music",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "algorithmic",
     "minInputs": 0,
     "maxInputs": 0,
@@ -837,7 +1063,7 @@
   },
   {
     "id": "forge/sfx",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "algorithmic",
     "minInputs": 0,
     "maxInputs": 0,

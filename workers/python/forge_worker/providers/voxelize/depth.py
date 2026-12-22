@@ -103,6 +103,8 @@ def _choose_mode(cells: Cells) -> tuple[str, float]:
     fill = mask.sum() / mask.size
     if fill > 0.97 and min(rows, cols) > 6:
         return "flat", 1.0
+    if _wheels(cells).any():
+        return "layered", 1.0
     radius = edge_distance(mask).max()
     if 2 * radius < 0.3 * max(rows, cols):
         return "rounded", 0.8
@@ -250,7 +252,7 @@ def _layered(cells: Cells, details: I, scale: float) -> Relief:
         half[part] = np.minimum(half[part], max(1.0, 0.6 * thin))
     foot = _wheels(cells)
     if not foot.any():
-        for leg, wide in _legs(mask):
+        for leg, wide in side_legs(mask):
             above = int(np.nonzero(leg)[0].min()) - 1
             depth = float(np.median(half[above][leg.any(0) & mask[above]]))
             half[leg] = depth
@@ -287,7 +289,7 @@ def _thin_parts(mask: B, distance: F) -> list[tuple[B, float]]:
     return found
 
 
-def _legs(mask: B) -> list[tuple[B, float]]:
+def side_legs(mask: B) -> list[tuple[B, float]]:
     """Two or more narrow supports under a body seen from the side: each one stands for a pair."""
     rows, cols = mask.shape
     counts = np.array([ndimage.label(row)[1] for row in mask])
